@@ -9,6 +9,7 @@ import { createRenderPipeline } from './render/pipeline.js'
 import { RENDER_FEATURE_NAMES } from './render/config.js'
 import { createFireSeeds } from './game/fire-seeds.js'
 import { createInteraction } from './game/interaction.js'
+import { createEnding } from './game/ending.js'
 import { createRespawn } from './game/respawn.js'
 import { createHud } from './ui/hud.js'
 import { createMinimap } from './ui/minimap.js'
@@ -172,11 +173,25 @@ try {
     hud,
   })
 
-  // 结局入口预留：ending:start 后锁定输入，HUD 淡出（正式镜头第三周接入）。
-  events.on('ending:start', () => {
-    input.setEnabled(false)
-    cameraRig.setEnabled(false)
-    document.body.dataset.phase = 'ending'
+  // 结局镜头（A1）：集齐火种并真正开门后自动播放；?ending=0 供回归/截图关闭。
+  const ending = createEnding({
+    camera: renderer.camera,
+    world,
+    state,
+    events,
+    input,
+    cameraRig,
+    hud,
+  })
+  const autoEnding = params.get('ending') !== '0'
+  let endingTimer = 0
+  const offGateOpen = events.on('gate:unlock', (payload) => {
+    if (!autoEnding || !payload?.opened || state.endingStarted) return
+    clearTimeout(endingTimer)
+    // 让双开门、火种升空和提示音先演完，再接管相机。
+    endingTimer = window.setTimeout(() => {
+      ending.start()
+    }, 1600)
   })
 
   const diagnostics = createDiagnostics({
@@ -188,6 +203,7 @@ try {
     fireSeeds,
     world,
     pipeline,
+    ending,
   })
 
   // createDiagnostics 会覆盖 window.changming，音频必须在它之后挂载
@@ -221,6 +237,8 @@ try {
         activeRegion = regionName
         hud.setRegion(regionName)
       }
+    } else if (state.phase === 'ending') {
+      ending.update(dt)
     }
     playerLantern.update(dt)
     fireSeeds.update(dt, elapsed)
@@ -243,6 +261,7 @@ try {
     respawn,
     minimap,
     titleScreen,
+    ending,
     hud,
     events,
     state,
