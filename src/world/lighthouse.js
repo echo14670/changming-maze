@@ -129,6 +129,12 @@
     const doorPanelMaterial = materials.wood.clone();
     doorPanelMaterial.color.setHex(0x4e2e1b);
     const doorPivots = [];
+    const braceBindings = [];
+    const braceGeometry = new THREE.BoxGeometry(1.23 * 0.82, 0.06, 0.035);
+    const doorBraces = new THREE.InstancedMesh(braceGeometry, iron, 8);
+    doorBraces.name = 'LighthouseDoorBraces';
+    doorBraces.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    doorRoot.add(doorBraces);
     [-1, 1].forEach(function (side) {
       const pivot = new THREE.Group();
       pivot.position.x = side * 1.24;
@@ -164,19 +170,9 @@
       panel.castShadow = false;
       pivot.add(panel);
 
-      const braces = new THREE.InstancedMesh(
-        new THREE.BoxGeometry(panelWidth * 0.82, 0.06, 0.035),
-        iron,
-        4
-      );
-      braces.name = 'LighthouseDoorBraces';
-      const braceMatrix = new THREE.Matrix4();
       for (let band = 0; band < 4; band += 1) {
-        braceMatrix.makeTranslation(0, 0.4 + band * 0.6, 0.16);
-        braces.setMatrixAt(band, braceMatrix);
+        braceBindings.push({ side, band });
       }
-      braces.instanceMatrix.needsUpdate = true;
-      pivot.add(braces);
       doorPivots.push({ pivot, side });
     });
 
@@ -388,6 +384,7 @@
       beaconAnchor,
       beaconLight,
       beam,
+      doorBraces,
       windowPanes,
       addCollider: function addCollider(collision) {
         collision.addCircle(0, 0, 3.55, {
@@ -413,6 +410,22 @@
           entry.pivot.rotation.y =
             entry.side * easedDoor * THREE.MathUtils.degToRad(72);
         });
+        const rotation = new THREE.Matrix4();
+        const translation = new THREE.Matrix4();
+        const braceMatrix = new THREE.Matrix4();
+        braceBindings.forEach(function (binding, index) {
+          rotation.makeRotationY(
+            binding.side * easedDoor * THREE.MathUtils.degToRad(72)
+          );
+          translation.makeTranslation(
+            binding.side * 1.24,
+            0.4 + binding.band * 0.6,
+            0.16
+          );
+          braceMatrix.multiplyMatrices(rotation, translation);
+          doorBraces.setMatrixAt(index, braceMatrix);
+        });
+        doorBraces.instanceMatrix.needsUpdate = true;
 
         beaconIntensity +=
           (targetBeaconIntensity - beaconIntensity) * 0.025;

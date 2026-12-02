@@ -13,7 +13,12 @@
       if (object.isInstancedMesh && !object.userData.allowInstanceBake) return;
       if (object.userData.noMerge || isBelowNoMerge(object, root)) return;
       if (!object.geometry || Array.isArray(object.material)) return;
-      if (!object.material || object.material.transparent) return;
+      if (
+        !object.material ||
+        (object.material.transparent && !object.userData.allowInstanceBake)
+      ) {
+        return;
+      }
       if (
         object.material.isShaderMaterial ||
         object.material.isSpriteMaterial
@@ -178,6 +183,9 @@
     });
     mergedMesh.renderOrder = first.renderOrder;
     mergedMesh.userData.staticBatch = true;
+    mergedMesh.userData.allowInstanceBake = meshes.some(function (mesh) {
+      return mesh.userData.allowInstanceBake;
+    });
     root.add(mergedMesh);
 
     meshes.forEach(function (mesh) {

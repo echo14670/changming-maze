@@ -63,6 +63,15 @@
     });
     root.add(ocean.group);
 
+    const regionLights = createRegionLights(THREE, root);
+    root.traverse(function (child) {
+      if (
+        child.isMesh &&
+        (child.material === materials.wood || child.material === materials.bronze)
+      ) {
+        child.castShadow = false;
+      }
+    });
     const mergeStats = Changming.mergeStaticMeshes(THREE, root);
 
     const spawnPoints = maze.spawnPoints.map(function (spawn, index) {
@@ -103,6 +112,7 @@
       materialLibrary,
       island,
       ocean,
+      regionLights,
       mazeGeometry,
       collision,
       lighthouse,
@@ -181,6 +191,7 @@
         landmarks.update(time, delta);
       },
       dispose: function dispose() {
+        landmarks.dispose?.();
         scene.remove(root);
         root.traverse(function (child) {
           if (child.geometry) child.geometry.dispose();
@@ -201,6 +212,32 @@
       global.ChangmingWorld = api;
     }
     return api;
+  }
+
+  function createRegionLights(THREE, root) {
+    const definitions = [
+      { id: 'courtyard', x: 0, z: 22, color: 0x9fc9c0, intensity: 1.15, distance: 30 },
+      { id: 'water', x: -15, z: -12, color: 0x59b7b1, intensity: 1.35, distance: 32 },
+      { id: 'ember', x: 15, z: -12, color: 0xff7842, intensity: 1.65, distance: 34 },
+      { id: 'atrium', x: 0, z: 0, color: 0xffbc68, intensity: 1.2, distance: 26 }
+    ];
+    return definitions.map(function (definition) {
+      const light = new THREE.PointLight(
+        definition.color,
+        definition.intensity,
+        definition.distance,
+        1.7
+      );
+      light.name = 'RegionLight-' + definition.id;
+      light.position.set(definition.x, 5.4, definition.z);
+      light.castShadow = false;
+      light.userData = {
+        module: 'B/region-light',
+        region: definition.id
+      };
+      root.add(light);
+      return light;
+    });
   }
 
   function createEntranceGate(THREE, materials, collision) {

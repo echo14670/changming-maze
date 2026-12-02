@@ -98,8 +98,18 @@
       { region: 'ember', row: 8, col: 10, dx: 0.65, dz: -0.7 },
       { region: 'atrium', row: 8, col: 7, dx: 1.15, dz: 0.35 }
     ];
+    const signAtlas = makeSignAtlas(THREE);
+    const signMaterial = new THREE.MeshBasicMaterial({
+      map: signAtlas.texture,
+      side: THREE.DoubleSide
+    });
     signDefinitions.forEach(function (definition) {
-      const sign = createRegionSign(THREE, materials, definition.region);
+      const sign = createRegionSign(
+        THREE,
+        materials,
+        signMaterial,
+        signAtlas.uv[definition.region]
+      );
       placeAtCell(
         sign.group,
         definition.row,
@@ -235,6 +245,7 @@
       flameBatch,
       spawnAnchors,
       torchLights,
+      signAtlas,
       update: function update(time, delta) {
         elapsed += delta || 0;
         const matrix = new THREE.Matrix4();
@@ -263,6 +274,9 @@
           flameBatch.setMatrixAt(index, matrix);
         });
         flameBatch.instanceMatrix.needsUpdate = true;
+      },
+      dispose: function dispose() {
+        signAtlas.texture.dispose();
       }
     };
   }
@@ -373,6 +387,7 @@
     pool.rotation.x = -Math.PI / 2;
     pool.position.y = 0.068;
     pool.renderOrder = 1;
+    pool.userData.allowInstanceBake = true;
     group.add(pool);
 
     const columnGeometry = new THREE.CylinderGeometry(0.46, 0.66, 3.7, 8);
@@ -529,39 +544,56 @@
     return { group };
   }
 
-  function makeSignTexture(THREE, regionId) {
-    const region = config.regions[regionId];
+  function makeSignAtlas(THREE) {
+    const regionIds = ['courtyard', 'water', 'ember', 'atrium'];
+    const slotWidth = 512;
+    const slotHeight = 256;
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 256;
+    canvas.width = slotWidth * regionIds.length;
+    canvas.height = slotHeight;
     const context = canvas.getContext('2d');
-    const gradient = context.createLinearGradient(0, 0, 512, 256);
-    gradient.addColorStop(0, '#34251b');
-    gradient.addColorStop(1, '#171311');
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, 512, 256);
-    context.strokeStyle = region.glow;
-    context.lineWidth = 8;
-    context.strokeRect(18, 18, 476, 220);
-    context.strokeStyle = 'rgba(240,220,176,.28)';
-    context.lineWidth = 2;
-    context.strokeRect(32, 32, 448, 192);
-    context.textAlign = 'center';
-    context.fillStyle = '#e7dcc4';
-    context.font = '700 78px "Microsoft YaHei", "Noto Serif SC", serif';
-    context.fillText(region.name, 256, 122);
-    context.fillStyle = region.glow;
-    context.font = '500 28px "Microsoft YaHei", "Noto Sans SC", sans-serif';
-    context.fillText(region.subtitle, 256, 178);
+    const uv = {};
+    regionIds.forEach(function (regionId, index) {
+      const region = config.regions[regionId];
+      const offsetX = index * slotWidth;
+      const gradient = context.createLinearGradient(
+        offsetX,
+        0,
+        offsetX + slotWidth,
+        slotHeight
+      );
+      gradient.addColorStop(0, '#34251b');
+      gradient.addColorStop(1, '#171311');
+      context.fillStyle = gradient;
+      context.fillRect(offsetX, 0, slotWidth, slotHeight);
+      context.strokeStyle = region.glow;
+      context.lineWidth = 8;
+      context.strokeRect(offsetX + 18, 18, 476, 220);
+      context.strokeStyle = 'rgba(240,220,176,.28)';
+      context.lineWidth = 2;
+      context.strokeRect(offsetX + 32, 32, 448, 192);
+      context.textAlign = 'center';
+      context.fillStyle = '#e7dcc4';
+      context.font = '700 78px "Microsoft YaHei", "Noto Serif SC", serif';
+      context.fillText(region.name, offsetX + 256, 122);
+      context.fillStyle = region.glow;
+      context.font = '500 28px "Microsoft YaHei", "Noto Sans SC", sans-serif';
+      context.fillText(region.subtitle, offsetX + 256, 178);
+      uv[regionId] = {
+        x: index / regionIds.length,
+        width: 1 / regionIds.length
+      };
+    });
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 4;
-    return texture;
+    texture.wrapS = THREE.ClampToEdgeWrapping;
+    texture.wrapT = THREE.ClampToEdgeWrapping;
+    return { texture, uv };
   }
 
-  function createRegionSign(THREE, materials, regionId) {
+  function createRegionSign(THREE, materials, faceMaterial, uvRange) {
     const group = new THREE.Group();
-    group.name = 'RegionSign-' + regionId;
     const post = new THREE.Mesh(
       new THREE.BoxGeometry(0.14, 2.0, 0.14),
       materials.wood
@@ -578,15 +610,16 @@
     board.castShadow = true;
     group.add(board);
 
-    const texture = makeSignTexture(THREE, regionId);
-    const faceMaterial = new THREE.MeshBasicMaterial({
-      map: texture,
-      side: THREE.DoubleSide
-    });
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.66), faceMaterial);
+    const geometry = new THREE.PlaneGeometry(1.38, 0.66);
+    const uv = geometry.attributes.uv;
+    for (let index = 0; index < uv.count; index += 1) {
+      uv.setX(index, uvRange.x + uv.getX(index) * uvRange.width);
+    }
+    uv.needsUpdate = true;
+    const face = new THREE.Mesh(geometry, faceMaterial);
     face.position.set(0, 1.84, 0.056);
     group.add(face);
-    return { group, texture };
+    return { group };
   }
 
   function createCrate(THREE, materials) {
