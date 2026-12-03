@@ -62,6 +62,15 @@ export function createHud(options) {
     if (region && name) region.textContent = name
   }
 
+  function show() {
+    root?.classList.remove('is-hidden')
+  }
+
+  function hide() {
+    root?.classList.add('is-hidden')
+    setInteraction(null)
+  }
+
   const offCollect = events?.on('seed:collect', (payload) => {
     setCount(payload.collected, payload.total)
   })
@@ -99,6 +108,8 @@ export function createHud(options) {
     setGuide,
     showToast,
     setRegion,
+    show,
+    hide,
     dispose() {
       offCollect?.()
       offGate?.()

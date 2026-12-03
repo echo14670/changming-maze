@@ -141,6 +141,7 @@
       mossCount
     );
     moss.name = 'MossPatches';
+    moss.userData.allowInstanceBake = true;
     for (let i = 0; i < mossCount; i += 1) {
       const angle = random() * Math.PI * 2;
       const radius = random.range(34, 45);

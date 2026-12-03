@@ -368,6 +368,11 @@
         roughness: 0.34,
         metalness: 0.82
       }),
+      atriumInlay: new THREE.MeshStandardMaterial({
+        color: 0x746650,
+        roughness: 0.62,
+        metalness: 0.24
+      }),
       glass: new THREE.MeshPhysicalMaterial({
         color: 0x9ac7d6,
         transparent: true,

@@ -62,7 +62,7 @@
       opacity: 0;
       transition: opacity 0.7s ease;
     }
-    body[data-ready="true"] #hud {
+    body[data-phase="playing"] #hud {
       opacity: 1;
     }
   </style>
@@ -108,6 +108,7 @@
     </div>
     <div class="hud-controls">
       <span><kbd>WASD</kbd>移动 <kbd>鼠标</kbd>环视 <kbd>Shift</kbd>快走</span>
+      <span><kbd>R</kbd>回检查点</span>
       <span class="hud-note"><kbd>E</kbd>拾取火种 / 操作大门</span>
     </div>
         <!-- 你的音频控制面板 -->

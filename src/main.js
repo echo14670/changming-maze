@@ -9,7 +9,11 @@ import { createRenderPipeline } from './render/pipeline.js'
 import { RENDER_FEATURE_NAMES } from './render/config.js'
 import { createFireSeeds } from './game/fire-seeds.js'
 import { createInteraction } from './game/interaction.js'
+import { createEnding } from './game/ending.js'
+import { createRespawn } from './game/respawn.js'
 import { createHud } from './ui/hud.js'
+import { createMinimap } from './ui/minimap.js'
+import { createTitleScreen } from './ui/title-screen.js'
 import { AudioManager } from './audio/AudioManager.js'
 
 const audioManager = new AudioManager()
@@ -134,11 +138,51 @@ try {
     hud,
   })
 
-  state.phase = 'playing'
+  // 张洋玩法/UI：小地图迷雾、R 检查点/落水重生、标题开始界面。
+  const minimap = createMinimap({ state, world, cameraRig, fireSeeds })
+  const respawn = createRespawn({
+    state,
+    input,
+    world,
+    cameraRig,
+    hud,
+    events,
+  })
+
   state.checkpoint = {
     col: world.entrance.cell.col,
     row: world.entrance.cell.row,
   }
+  // 标题界面：title → playing 由开始按钮触发，不再临时强制 playing。
+  const titleScreen = createTitleScreen({
+    state,
+    events,
+    audio: audioManager,
+    input,
+    cameraRig,
+    hud,
+  })
+
+  // 结局镜头（A1）：集齐火种并真正开门后自动播放；?ending=0 供回归/截图关闭。
+  const ending = createEnding({
+    camera: renderer.camera,
+    world,
+    state,
+    events,
+    input,
+    cameraRig,
+    hud,
+  })
+  const autoEnding = params.get('ending') !== '0'
+  let endingTimer = 0
+  const offGateOpen = events.on('gate:unlock', (payload) => {
+    if (!autoEnding || !payload?.opened || state.endingStarted) return
+    clearTimeout(endingTimer)
+    // 让双开门、火种升空和提示音先演完，再接管相机。
+    endingTimer = window.setTimeout(() => {
+      ending.start()
+    }, 1600)
+  })
 
   const diagnostics = createDiagnostics({
     state,
@@ -149,6 +193,7 @@ try {
     fireSeeds,
     world,
     pipeline,
+    ending,
   })
 
   window.changming.audio = audioManager
@@ -171,36 +216,25 @@ try {
 
   renderer.start((dt) => {
     elapsed += dt
-    cameraRig.update(dt)
+    if (state.phase === 'playing') {
+      cameraRig.update(dt)
+      interaction.update(dt)
+      respawn.update(dt)
+
+      const position = cameraRig.getPosition()
+      const regionName = world.getRegionAt(position.x, position.z).name
+      if (regionName !== activeRegion) {
+        activeRegion = regionName
+        hud.setRegion(regionName)
+      }
+    } else if (state.phase === 'ending') {
+      ending.update(dt)
+    }
     playerLantern.update(dt)
     fireSeeds.update(dt, elapsed)
-    interaction.update(dt)
     world.update(elapsed, dt)
     pipeline.update(dt)
-
-    // 【脚步声逻辑】
-    const isMoving = 
-      input.isDown('KeyW') || 
-      input.isDown('KeyA') || 
-      input.isDown('KeyS') || 
-      input.isDown('KeyD')
-    
-    if (isMoving) {
-      stepAccumulator += dt
-      if (stepAccumulator > 0.45) { 
-        audioManager.playStep()
-        stepAccumulator = 0
-      }
-    } else {
-      stepAccumulator = 0
-    }
-
-    const position = cameraRig.getPosition()
-    const regionName = world.getRegionAt(position.x, position.z).name
-    if (regionName !== activeRegion) {
-      activeRegion = regionName
-      hud.setRegion(regionName)
-    }
+    minimap.update(dt)
   })
 
   window.__changming = {
@@ -213,6 +247,10 @@ try {
     pipeline,
     fireSeeds,
     interaction,
+    respawn,
+    minimap,
+    titleScreen,
+    ending,
     hud,
     events,
     state,

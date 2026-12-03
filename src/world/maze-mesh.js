@@ -66,41 +66,42 @@
       group.add(instanced);
     });
 
-    const capMeshes = {};
-    regionIds.forEach(function (regionId) {
-      const regionSegments = segments.filter(function (segment) {
-        return segment.region === regionId;
-      });
-      if (!regionSegments.length) return;
-      const caps = new THREE.InstancedMesh(
-        capGeometry,
-        materials.wallCaps[regionId],
-        regionSegments.length
+    const capMaterial = materials.wallCap.clone();
+    capMaterial.color.setHex(0xffffff);
+    const caps = new THREE.InstancedMesh(
+      capGeometry,
+      capMaterial,
+      segments.length
+    );
+    caps.name = 'MazeWallCaps';
+    caps.castShadow = false;
+    caps.receiveShadow = true;
+    const capColors = {
+      courtyard: new THREE.Color(0x82968d),
+      water: new THREE.Color(0x4c8279),
+      ember: new THREE.Color(0xa56951),
+      atrium: new THREE.Color(0xc7ae7b)
+    };
+    segments.forEach(function (segment, index) {
+      const horizontal = segment.axis === 'x';
+      const height = segment.height || config.wallHeight;
+      position.set(segment.x, height + 0.08, segment.z);
+      quaternion.setFromAxisAngle(
+        new THREE.Vector3(0, 1, 0),
+        horizontal ? 0 : Math.PI / 2
       );
-      caps.name = 'MazeWallCaps-' + regionId;
-      // 墙体主体已经产生完整轮廓阴影，墙帽不再重复进入阴影 Pass。
-      caps.castShadow = false;
-      caps.receiveShadow = true;
-      regionSegments.forEach(function (segment, index) {
-        const horizontal = segment.axis === 'x';
-        const height = segment.height || config.wallHeight;
-        position.set(segment.x, height + 0.08, segment.z);
-        quaternion.setFromAxisAngle(
-          new THREE.Vector3(0, 1, 0),
-          horizontal ? 0 : Math.PI / 2
-        );
-        scale.set(
-          segment.length + 0.06,
-          random.range(0.12, 0.2),
-          segment.depth + 0.08
-        );
-        matrix.compose(position, quaternion, scale);
-        caps.setMatrixAt(index, matrix);
-      });
-      caps.instanceMatrix.needsUpdate = true;
-      capMeshes[regionId] = caps;
-      group.add(caps);
+      scale.set(
+        segment.length + 0.06,
+        random.range(0.12, 0.2),
+        segment.depth + 0.08
+      );
+      matrix.compose(position, quaternion, scale);
+      caps.setMatrixAt(index, matrix);
+      caps.setColorAt(index, capColors[segment.region]);
     });
+    caps.instanceMatrix.needsUpdate = true;
+    caps.instanceColor.needsUpdate = true;
+    group.add(caps);
 
     const bases = new THREE.InstancedMesh(
       baseGeometry,
@@ -108,6 +109,7 @@
       segments.length
     );
     bases.name = 'MazeWallFootings';
+    bases.userData.allowInstanceBake = true;
     bases.receiveShadow = true;
     bases.castShadow = false;
     segments.forEach(function (segment, index) {
@@ -141,14 +143,14 @@
       group,
       segments,
       wallMeshes,
-      caps: capMeshes,
+      caps,
       bases,
       wallCount: segments.length,
       batching: {
         strategy: 'region-instancing+local-static-merge',
         wallBatches: Object.keys(wallMeshes),
-        capBatches: Object.keys(capMeshes),
-        floorBatches: regionIds.slice(),
+        capBatches: ['all-regions'],
+        floorBatches: ['all-regions'],
         drawObjects: group.children.length,
         instancedMeshes: group.children.filter(function (child) {
           return child.isInstancedMesh;
@@ -170,51 +172,47 @@
     const quaternion = new THREE.Quaternion();
     const scale = new THREE.Vector3(1, 1, 1);
     const position = new THREE.Vector3();
-    const regionIds = ['courtyard', 'water', 'ember', 'atrium'];
-
-    regionIds.forEach(function (regionId) {
-      const cells = [];
-      for (let row = 0; row < maze.size; row += 1) {
-        for (let col = 0; col < maze.size; col += 1) {
-          if (
-            maze.cells[row][col].region === regionId &&
-            !maze.cells[row][col].isAtrium
-          ) {
-            cells.push({ row, col });
-          }
-        }
+    const cells = [];
+    for (let row = 0; row < maze.size; row += 1) {
+      for (let col = 0; col < maze.size; col += 1) {
+        const cell = maze.cells[row][col];
+        if (!cell.isAtrium) cells.push(cell);
       }
-      if (!cells.length) return;
-      const floors = new THREE.InstancedMesh(
-        floorGeometry,
-        materials.floor[regionId],
-        cells.length
+    }
+    const floorMaterial = materials.floor.courtyard.clone();
+    floorMaterial.color.setHex(0xffffff);
+    const floors = new THREE.InstancedMesh(
+      floorGeometry,
+      floorMaterial,
+      cells.length
+    );
+    floors.name = 'MazeFloors';
+    floors.receiveShadow = true;
+    floors.castShadow = false;
+    const floorColors = {
+      courtyard: new THREE.Color(0x777f74),
+      water: new THREE.Color(0x4e6e63),
+      ember: new THREE.Color(0x8f6253),
+      atrium: new THREE.Color(0xc4b99d)
+    };
+    cells.forEach(function (cell, index) {
+      const world = helpers.cellToWorld(cell.row, cell.col);
+      position.set(world.x, -0.025 + random.range(-0.012, 0.012), world.z);
+      quaternion.setFromAxisAngle(
+        new THREE.Vector3(0, 1, 0),
+        random.chance(0.08) ? Math.PI / 2 : 0
       );
-      floors.name = 'MazeFloor-' + regionId;
-      floors.receiveShadow = true;
-      floors.castShadow = false;
-      floors.userData.region = regionId;
-      cells.forEach(function (cell, index) {
-        const world = helpers.cellToWorld(cell.row, cell.col);
-        position.set(world.x, -0.025 + random.range(-0.012, 0.012), world.z);
-        quaternion.setFromAxisAngle(
-          new THREE.Vector3(0, 1, 0),
-          random.chance(0.08) ? Math.PI / 2 : 0
-        );
-        matrix.compose(position, quaternion, scale);
-        floors.setMatrixAt(index, matrix);
-      });
-      floors.instanceMatrix.needsUpdate = true;
-      group.add(floors);
+      matrix.compose(position, quaternion, scale);
+      floors.setMatrixAt(index, matrix);
+      floors.setColorAt(index, floorColors[cell.region]);
     });
+    floors.instanceMatrix.needsUpdate = true;
+    floors.instanceColor.needsUpdate = true;
+    group.add(floors);
 
     const inlay = new THREE.Mesh(
       new THREE.RingGeometry(11.2, 11.38, 64),
-      new THREE.MeshStandardMaterial({
-        color: 0x84785f,
-        roughness: 0.7,
-        metalness: 0.18
-      })
+      materials.atriumInlay
     );
     inlay.name = 'RegionBoundaryInlay';
     inlay.rotation.x = -Math.PI / 2;
@@ -275,11 +273,7 @@
 
     const mosaic = new THREE.Mesh(
       new THREE.RingGeometry(3.9, 5.62, 64, 1),
-      new THREE.MeshStandardMaterial({
-        color: 0x4f4b42,
-        roughness: 0.58,
-        metalness: 0.22
-      })
+      materials.atriumInlay
     );
     mosaic.name = 'AtriumCompassInlay';
     mosaic.rotation.x = -Math.PI / 2;
@@ -380,6 +374,7 @@
       channels.length
     );
     water.name = 'ShallowWaterChannels';
+    water.userData.allowInstanceBake = true;
     water.receiveShadow = true;
     water.renderOrder = 1;
     const matrix = new THREE.Matrix4();
@@ -413,6 +408,7 @@
       channels.length
     );
     pools.name = 'WaterCourtMoonPools';
+    pools.userData.allowInstanceBake = true;
     pools.renderOrder = 1;
     channels.forEach(function (cell, index) {
       const world = helpers.cellToWorld(cell.row, cell.col);
@@ -436,6 +432,7 @@
       Math.max(1, channels.length * 3)
     );
     reeds.name = 'WaterCourtReeds';
+    reeds.userData.allowInstanceBake = true;
     reeds.castShadow = false;
     let index = 0;
     channels.forEach(function (cell) {
@@ -476,7 +473,8 @@
       posts.length
     );
     instanced.name = 'OuterRuinPosts';
-    instanced.castShadow = true;
+    instanced.userData.allowInstanceBake = true;
+    instanced.castShadow = false;
     instanced.receiveShadow = true;
     const matrix = new THREE.Matrix4();
     const quaternion = new THREE.Quaternion();

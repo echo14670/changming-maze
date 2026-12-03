@@ -3,7 +3,7 @@
  * 供 Playwright、答辩排查和调试使用；不参与正常玩法。
  */
 export function createDiagnostics(options) {
-  const { state, renderer, cameraRig, events, interaction, fireSeeds, world, pipeline } = options
+  const { state, renderer, cameraRig, events, interaction, fireSeeds, world, pipeline, ending } = options
   if (!state) throw new Error('createDiagnostics: state is required')
   if (!renderer) throw new Error('createDiagnostics: renderer is required')
 
@@ -77,11 +77,14 @@ export function createDiagnostics(options) {
 
   function triggerEnding() {
     if (state.collected < 3) return false
+    if (!state.gateUnlocked) state.gateUnlocked = true
+    if (ending) return ending.start()
+    // 兜底：结局模块不可用时只切状态，至少不阻塞调试。
     if (state.phase === 'ending') return true
     state.phase = 'ending'
     state.endingStarted = true
     events?.emit('ending:start', {})
-    console.warn('[changming] EndingSequence 尚未接入；当前只切换状态，不播放镜头')
+    console.warn('[changming] ending 模块未接入；当前只切换状态，不播放镜头')
     return true
   }
 
@@ -110,6 +113,13 @@ export function createDiagnostics(options) {
       remainingSeeds: fireSeeds
         ? fireSeeds.getActive().length
         : Math.max(0, 3 - state.collected),
+      ending: ending
+        ? {
+            active: ending.isActive(),
+            complete: ending.isComplete(),
+            progress: Number(ending.getProgress().toFixed(3)),
+          }
+        : null,
       screenshotReady: document.body.dataset.ready === 'true',
     }
   }

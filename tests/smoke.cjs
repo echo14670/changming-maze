@@ -76,7 +76,7 @@ await page.evaluate(() => {
     assert(worldBatchStats.mazeMeshCount <= 40, `迷宫绘制对象过多：${worldBatchStats.mazeMeshCount}`)
     assert(mazeBatching.drawObjects <= 40, `buildMazeMesh 绘制对象过多：${mazeBatching.drawObjects}`)
     assert(mazeBatching.localMergeRemovedCalls > 0, 'buildMazeMesh 没有产生局部静态合批')
-    assert(worldBatchStats.instancedMeshCount >= 15, '迷宫实例化批次数量异常')
+    assert(mazeBatching.instancedMeshes >= 8, '迷宫实例化批次数量异常')
     assert(worldBatchStats.meshCount <= 60, `世界网格节点过多：${worldBatchStats.meshCount}`)
     assert(
       worldBatchStats.staticBatchInputMeshes > worldBatchStats.staticBatchOutputMeshes,

@@ -1,0 +1,230 @@
+{
+  "generatedAt": "2026-11-30T08:27:10.888Z",
+  "seed": 20261205,
+  "route": "入口 → 三处火种（外庭/水院/烬厅）→ 中央灯塔大门",
+  "note": "Headless ANGLE D3D11 真实 NVIDIA GPU；帧间隔由 requestAnimationFrame 采样，headless 无垂直同步，FPS 可能高于显示器刷新率。",
+  "runs": [
+    {
+      "browser": "Chrome",
+      "viewport": "1920x1080",
+      "deviceScaleFactor": 2,
+      "mode": "headless / ANGLE D3D11",
+      "environment": {
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "devicePixelRatio": 2
+      },
+      "route": {
+        "high": {
+          "routeCells": 52,
+          "routeMeters": 203.6,
+          "features": {
+            "shadow": true,
+            "lantern": true,
+            "volumetric": true,
+            "water": false,
+            "rain": false,
+            "bloom": true,
+            "pbr": true,
+            "ssao": false
+          },
+          "frames": 3525,
+          "fps": 69.8,
+          "frameTimeMs": {
+            "average": 14.32,
+            "p50": 12.1,
+            "p95": 30.4,
+            "p99": 48.4
+          },
+          "drawCalls": {
+            "average": 120.6,
+            "max": 165,
+            "latest": 87
+          }
+        },
+        "low": {
+          "routeCells": 52,
+          "routeMeters": 203.3,
+          "features": {
+            "shadow": true,
+            "lantern": true,
+            "volumetric": false,
+            "water": false,
+            "rain": false,
+            "bloom": false,
+            "pbr": false,
+            "ssao": false
+          },
+          "frames": 8363,
+          "fps": 164.9,
+          "frameTimeMs": {
+            "average": 6.06,
+            "p50": 6.1,
+            "p95": 6.3,
+            "p99": 6.6
+          },
+          "drawCalls": {
+            "average": 72.5,
+            "max": 97,
+            "latest": 63
+          }
+        }
+      },
+      "ending": {
+        "durationSeconds": 13,
+        "pathPoints": [
+          {
+            "x": 0,
+            "y": 2.1,
+            "z": 8.3
+          },
+          {
+            "x": 0,
+            "y": 9,
+            "z": 0
+          },
+          {
+            "x": 6.2,
+            "y": 13.3,
+            "z": 6.2
+          },
+          {
+            "x": 12,
+            "y": 23.3,
+            "z": 30
+          },
+          {
+            "x": 0,
+            "y": 25.1,
+            "z": 84
+          }
+        ],
+        "frames": 1192,
+        "fps": 91.6,
+        "frameTimeMs": {
+          "average": 10.91,
+          "p50": 11.9,
+          "p95": 24,
+          "p99": 30.5
+        },
+        "drawCalls": {
+          "average": 151.5,
+          "max": 177,
+          "latest": 170
+        }
+      },
+      "consoleErrors": []
+    },
+    {
+      "browser": "Edge",
+      "viewport": "1920x1080",
+      "deviceScaleFactor": 2,
+      "mode": "headless / ANGLE D3D11",
+      "environment": {
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "devicePixelRatio": 2
+      },
+      "route": {
+        "high": {
+          "routeCells": 52,
+          "routeMeters": 203.5,
+          "features": {
+            "shadow": true,
+            "lantern": true,
+            "volumetric": true,
+            "water": false,
+            "rain": false,
+            "bloom": true,
+            "pbr": true,
+            "ssao": false
+          },
+          "frames": 3702,
+          "fps": 73.1,
+          "frameTimeMs": {
+            "average": 13.68,
+            "p50": 12.1,
+            "p95": 30.3,
+            "p99": 40.5
+          },
+          "drawCalls": {
+            "average": 119.8,
+            "max": 165,
+            "latest": 80
+          }
+        },
+        "low": {
+          "routeCells": 52,
+          "routeMeters": 203.3,
+          "features": {
+            "shadow": true,
+            "lantern": true,
+            "volumetric": false,
+            "water": false,
+            "rain": false,
+            "bloom": false,
+            "pbr": false,
+            "ssao": false
+          },
+          "frames": 8369,
+          "fps": 165,
+          "frameTimeMs": {
+            "average": 6.06,
+            "p50": 6.1,
+            "p95": 6.3,
+            "p99": 6.6
+          },
+          "drawCalls": {
+            "average": 72.7,
+            "max": 97,
+            "latest": 63
+          }
+        }
+      },
+      "ending": {
+        "durationSeconds": 13,
+        "pathPoints": [
+          {
+            "x": 0,
+            "y": 2.1,
+            "z": 8.3
+          },
+          {
+            "x": 0,
+            "y": 9,
+            "z": 0
+          },
+          {
+            "x": 6.2,
+            "y": 13.3,
+            "z": 6.2
+          },
+          {
+            "x": 12,
+            "y": 23.3,
+            "z": 30
+          },
+          {
+            "x": 0,
+            "y": 25.1,
+            "z": 84
+          }
+        ],
+        "frames": 1201,
+        "fps": 92.4,
+        "frameTimeMs": {
+          "average": 10.83,
+          "p50": 11.9,
+          "p95": 19,
+          "p99": 30.4
+        },
+        "drawCalls": {
+          "average": 151.5,
+          "max": 177,
+          "latest": 170
+        }
+      },
+      "consoleErrors": []
+    }
+  ]
+}
