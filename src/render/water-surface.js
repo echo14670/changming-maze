@@ -7,6 +7,7 @@ const WATER_VERTEX_SHADER = `
   varying vec3 vWorldPosition;
   varying vec3 vWorldNormal;
   varying vec2 vWaterUv;
+  varying vec2 vSurfaceUv;
 
   void gerstner(vec2 origin, vec2 direction, float steepness, float wavelength,
                 float speed, inout vec3 displacement, inout vec3 tangent,
@@ -52,8 +53,12 @@ const WATER_VERTEX_SHADER = `
     vec4 world = modelMatrix * vec4(displaced, 1.0);
     vWorldPosition = world.xyz;
     vWorldNormal = normalize(mat3(modelMatrix) * localNormal);
-    vWaterUv = uv;
-    gl_Position = projectionMatrix * viewMatrix * world;
+    vSurfaceUv = uv;
+    vec4 clip = projectionMatrix * viewMatrix * world;
+    // 屏幕空间采样必须用投影后的 NDC UV；直接用平面 uv 会采错深度/颜色，
+    // 导致泡沫全屏、SSR 采不到正确像素。
+    vWaterUv = clip.xy / max(clip.w, 0.0001) * 0.5 + 0.5;
+    gl_Position = clip;
   }
 `
 
@@ -80,6 +85,7 @@ const WATER_FRAGMENT_SHADER = `
   varying vec3 vWorldPosition;
   varying vec3 vWorldNormal;
   varying vec2 vWaterUv;
+  varying vec2 vSurfaceUv;
 
   float ripple(vec2 p) {
     return sin(p.x * 2.2 + uTime * 1.3) * 0.5 +
@@ -180,8 +186,8 @@ const WATER_FRAGMENT_SHADER = `
     float waterDepth = sceneDepth < 0.999 ? vWorldPosition.y - opaquePosition.y : 4.0;
     float depthFoam = 1.0 - smoothstep(0.015, 0.3, max(waterDepth, 0.0));
     float edgeDistance = min(
-      min(vWaterUv.x, 1.0 - vWaterUv.x),
-      min(vWaterUv.y, 1.0 - vWaterUv.y)
+      min(vSurfaceUv.x, 1.0 - vSurfaceUv.x),
+      min(vSurfaceUv.y, 1.0 - vSurfaceUv.y)
     );
     float edgeFoam = 1.0 - smoothstep(0.0, 0.055, edgeDistance);
     float radialDistance = length(vWorldPosition.xz);
@@ -221,17 +227,17 @@ export function createWaterSurface(options) {
   const shoreRadius =
     options.shoreRadius == null ? (size.x > 100 ? 48 : 0) : options.shoreRadius
   const shoreWidth = options.shoreWidth == null ? 2.4 : options.shoreWidth
-  const sceneCapture = new THREE.WebGLRenderTarget(1, 1, {
-    type: THREE.HalfFloatType,
-    format: THREE.RGBAFormat,
-    depthBuffer: true,
-  })
-  sceneCapture.texture.colorSpace = THREE.LinearSRGBColorSpace
   const sceneDepthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType)
   sceneDepthTexture.format = THREE.DepthFormat
   sceneDepthTexture.minFilter = THREE.NearestFilter
   sceneDepthTexture.magFilter = THREE.NearestFilter
-  sceneCapture.depthTexture = sceneDepthTexture
+  const sceneCapture = new THREE.WebGLRenderTarget(1, 1, {
+    type: THREE.HalfFloatType,
+    format: THREE.RGBAFormat,
+    depthBuffer: true,
+    depthTexture: sceneDepthTexture,
+  })
+  sceneCapture.texture.colorSpace = THREE.LinearSRGBColorSpace
 
   const material = new THREE.ShaderMaterial({
     uniforms: {

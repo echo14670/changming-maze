@@ -256,6 +256,24 @@ export function createHud(options) {
     }
   }
 
+  function toggleReflection() {
+    const features = renderer?.getFeatures?.()
+    const water = window.__changming?.pipeline?.water
+    if (!features?.water) {
+      showToast('先按 V 开启水面', 'SSR 反射只在水面开启时生效')
+      return
+    }
+    if (!water?.setScreenSpaceReflection) return
+    const next = !water.isScreenSpaceReflectionEnabled()
+    water.setScreenSpaceReflection(next)
+    showToast(
+      next ? 'SSR 反射已开启' : 'SSR 反射已关闭',
+      next
+        ? '礁石/灯塔/岸线的倒影来自屏幕空间反射'
+        : '只剩天空解析反射，可对比水面倒影差异',
+    )
+  }
+
   const onFeatureKey = (event) => {
     if (event.repeat) return
     if (state.phase !== 'playing' && state.phase !== 'ending') return
@@ -265,6 +283,9 @@ export function createHud(options) {
     } else if (event.code === 'KeyN') {
       event.preventDefault()
       toggleFeature('rain')
+    } else if (event.code === 'KeyB') {
+      event.preventDefault()
+      toggleReflection()
     }
   }
   document.addEventListener('keydown', onFeatureKey)
