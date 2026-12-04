@@ -133,6 +133,7 @@ export function createRainSurface(options) {
 
   let quality = resolveRenderQuality(options.quality)
   let enabled = true
+  let groundRipplesEnabled = true
   let elapsed = 0
 
   const group = new THREE.Group()
@@ -167,29 +168,43 @@ export function createRainSurface(options) {
     dropGeometry.setDrawRange(0, preset.rainCount)
     dropMaterial.uniforms.uOpacity.value = preset.rainOpacity
     dropMaterial.uniforms.uPointScale.value = preset.rainPointScale
-    ripples.material.uniforms.uOpacity.value = preset.rainOpacity * 0.32
+    ripples.material.uniforms.uOpacity.value = preset.rainOpacity * 0.12
   }
 
   function setEnabled(value) {
     enabled = Boolean(value)
     group.visible = enabled
+    syncVisibility()
+  }
+
+  function setGroundRipplesEnabled(value) {
+    groundRipplesEnabled = Boolean(value)
+    syncVisibility()
+  }
+
+  function syncVisibility() {
+    drops.visible = enabled
+    ripples.visible = enabled && groundRipplesEnabled
   }
 
   function update(dt) {
     if (!enabled) return
     elapsed += Math.min(dt || 0, 0.1)
     drops.position.set(camera.position.x, camera.position.y - 7, camera.position.z)
-    ripples.position.set(
-      camera.position.x,
-      camera.position.y - 1.6 + 0.025,
-      camera.position.z,
-    )
+    if (groundRipplesEnabled) {
+      ripples.position.set(
+        camera.position.x,
+        camera.position.y - 1.6 + 0.025,
+        camera.position.z,
+      )
+    }
     dropMaterial.uniforms.uTime.value = elapsed
     ripples.material.uniforms.uTime.value = elapsed
   }
 
   applyQuality(quality)
   group.visible = enabled
+  syncVisibility()
 
   return {
     group,
@@ -197,6 +212,7 @@ export function createRainSurface(options) {
     ripples,
     update,
     setEnabled,
+    setGroundRipplesEnabled,
     setQuality: applyQuality,
     dispose() {
       scene.remove(group)

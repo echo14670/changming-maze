@@ -184,6 +184,7 @@ function getDiagnostics() {
     triangles: info.triangles,
     quality: pipeline.getQuality(),
     features,
+    renderPipeline: pipeline.getDiagnostics(),
     allFeaturesToggleable: Object.keys(features).every((name) =>
       pipeline.setFeature(name, features[name]),
     ),

@@ -1,5 +1,208 @@
 import * as THREE from 'three'
+import { FullScreenQuad, Pass } from 'three/addons/postprocessing/Pass.js'
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
 import { RENDER_QUALITY_PRESETS, resolveRenderQuality } from './config.js'
+
+const SCREEN_SPACE_VERTEX_SHADER = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`
+
+const SCREEN_SPACE_FRAGMENT_SHADER = `
+  precision highp float;
+
+  uniform sampler2D tDepth;
+  uniform mat4 uInverseProjectionView;
+  uniform mat4 uProjection;
+  uniform mat4 uView;
+  uniform vec3 uCameraPosition;
+  uniform vec3 uLightPosition;
+  uniform vec3 uLightDirection;
+  uniform vec3 uColor;
+  uniform float uTime;
+  uniform float uSteps;
+  uniform float uLightRange;
+  uniform float uConeCos;
+  uniform float uIntensity;
+  uniform vec2 uResolution;
+  varying vec2 vUv;
+
+  float hash13(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.yzx + 33.33);
+    return fract((p.x + p.y) * p.z);
+  }
+
+  float valueNoise(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float n000 = hash13(i);
+    float n100 = hash13(i + vec3(1.0, 0.0, 0.0));
+    float n010 = hash13(i + vec3(0.0, 1.0, 0.0));
+    float n110 = hash13(i + vec3(1.0, 1.0, 0.0));
+    float n001 = hash13(i + vec3(0.0, 0.0, 1.0));
+    float n101 = hash13(i + vec3(1.0, 0.0, 1.0));
+    float n011 = hash13(i + vec3(0.0, 1.0, 1.0));
+    float n111 = hash13(i + vec3(1.0, 1.0, 1.0));
+    float nx00 = mix(n000, n100, f.x);
+    float nx10 = mix(n010, n110, f.x);
+    float nx01 = mix(n001, n101, f.x);
+    float nx11 = mix(n011, n111, f.x);
+    return mix(mix(nx00, nx10, f.y), mix(nx01, nx11, f.y), f.z);
+  }
+
+  vec3 reconstructWorld(float depth) {
+    vec4 clip = vec4(vUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+    vec4 world = uInverseProjectionView * clip;
+    return world.xyz / max(world.w, 0.00001);
+  }
+
+  void main() {
+    float sceneDepth = texture2D(tDepth, vUv).x;
+    vec3 rayDirection = normalize(reconstructWorld(sceneDepth) - uCameraPosition);
+    vec3 rayEnd = sceneDepth >= 0.99999
+      ? uCameraPosition + rayDirection * min(uLightRange, 34.0)
+      : reconstructWorld(sceneDepth);
+    vec3 ray = rayEnd - uCameraPosition;
+    float rayLength = length(ray);
+    if (rayLength < 0.05) {
+      gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+      return;
+    }
+
+    float dither = hash13(vec3(gl_FragCoord.xy, uTime * 7.0));
+    vec3 scattering = vec3(0.0);
+    float stepLength = rayLength / max(uSteps, 1.0);
+
+    for (int index = 0; index < 32; index += 1) {
+      if (float(index) >= uSteps) break;
+      float t = (float(index) + dither) / max(uSteps, 1.0);
+      vec3 samplePosition = uCameraPosition + ray * t;
+      vec3 lightVector = uLightPosition - samplePosition;
+      float distanceToLight = length(lightVector);
+      vec3 fromLight = lightVector / max(distanceToLight, 0.0001);
+      float cone = smoothstep(uConeCos * 0.76, uConeCos, dot(fromLight, uLightDirection));
+      float rangeFade = 1.0 - smoothstep(uLightRange * 0.58, uLightRange, distanceToLight);
+      float nearFade = smoothstep(0.15, 1.3, distanceToLight);
+      float mist = valueNoise(samplePosition * 1.75 + vec3(0.0, uTime * 0.16, uTime * 0.08));
+      mist = 0.42 + mist * 0.78;
+      float density = cone * rangeFade * nearFade * mist * 0.55;
+      scattering += uColor * density * stepLength;
+    }
+
+    gl_FragColor = vec4(scattering * uIntensity, 1.0);
+  }
+`
+
+const SCREEN_SPACE_COMPOSITE_SHADER = {
+  uniforms: {
+    tDiffuse: { value: null },
+    tVolume: { value: null },
+    uStrength: { value: 1 },
+  },
+  vertexShader: SCREEN_SPACE_VERTEX_SHADER,
+  fragmentShader: `
+    uniform sampler2D tDiffuse;
+    uniform sampler2D tVolume;
+    uniform float uStrength;
+    varying vec2 vUv;
+    void main() {
+      vec4 scene = texture2D(tDiffuse, vUv);
+      vec3 volume = texture2D(tVolume, vUv).rgb;
+      gl_FragColor = vec4(scene.rgb + volume * uStrength, scene.a);
+    }
+  `,
+}
+
+class ScreenSpaceVolumetricPass extends Pass {
+  constructor(options) {
+    super()
+    this.needsSwap = false
+    this.camera = options.camera
+    this.quality = resolveRenderQuality(options.quality)
+    this.target = new THREE.WebGLRenderTarget(1, 1, {
+      type: THREE.HalfFloatType,
+      format: THREE.RGBAFormat,
+      depthBuffer: false,
+    })
+    this.target.texture.colorSpace = THREE.LinearSRGBColorSpace
+
+    this.material = new THREE.ShaderMaterial({
+      uniforms: {
+        tDepth: { value: null },
+        uInverseProjectionView: { value: new THREE.Matrix4() },
+        uProjection: { value: new THREE.Matrix4() },
+        uView: { value: new THREE.Matrix4() },
+        uCameraPosition: { value: new THREE.Vector3() },
+        uLightPosition: { value: new THREE.Vector3() },
+        uLightDirection: { value: new THREE.Vector3(0, 0, -1) },
+        uColor: { value: new THREE.Color(0xffbf72) },
+        uTime: { value: 0 },
+        uSteps: { value: RENDER_QUALITY_PRESETS[this.quality].volumetricSteps },
+        uLightRange: { value: 28 },
+        uConeCos: { value: 0.8 },
+        uIntensity: {
+          value: RENDER_QUALITY_PRESETS[this.quality].volumetricRayIntensity,
+        },
+        uResolution: { value: new THREE.Vector2(1, 1) },
+      },
+      vertexShader: SCREEN_SPACE_VERTEX_SHADER,
+      fragmentShader: SCREEN_SPACE_FRAGMENT_SHADER,
+      depthTest: false,
+      depthWrite: false,
+    })
+    this.material.userData.fixedLightingModel = true
+    this.quad = new FullScreenQuad(this.material)
+  }
+
+  setQuality(quality) {
+    this.quality = resolveRenderQuality(quality, this.quality)
+    const preset = RENDER_QUALITY_PRESETS[this.quality]
+    this.material.uniforms.uSteps.value = preset.volumetricSteps
+    this.material.uniforms.uIntensity.value = preset.volumetricRayIntensity
+  }
+
+  setRenderState(camera, lightPosition, lightDirection, time, lightRange, coneCos) {
+    const uniforms = this.material.uniforms
+    camera.updateMatrixWorld()
+    camera.updateProjectionMatrix()
+    uniforms.uInverseProjectionView.value
+      .multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse)
+    uniforms.uProjection.value.copy(camera.projectionMatrix)
+    uniforms.uView.value.copy(camera.matrixWorldInverse)
+    uniforms.uCameraPosition.value.setFromMatrixPosition(camera.matrixWorld)
+    uniforms.uLightPosition.value.copy(lightPosition)
+    uniforms.uLightDirection.value.copy(lightDirection)
+    uniforms.uLightRange.value = lightRange
+    uniforms.uConeCos.value = coneCos
+    uniforms.uTime.value = time
+  }
+
+  setSize(width, height) {
+    const scale = RENDER_QUALITY_PRESETS[this.quality].volumetricResolutionScale
+    const targetWidth = Math.max(1, Math.floor(width * scale))
+    const targetHeight = Math.max(1, Math.floor(height * scale))
+    this.target.setSize(targetWidth, targetHeight)
+    this.material.uniforms.uResolution.value.set(targetWidth, targetHeight)
+  }
+
+  render(renderer, writeBuffer, readBuffer) {
+    this.material.uniforms.tDepth.value = readBuffer.depthTexture
+    renderer.setRenderTarget(this.target)
+    renderer.clear()
+    this.quad.render(renderer)
+  }
+
+  dispose() {
+    this.target.dispose()
+    this.material.dispose()
+    this.quad.dispose()
+  }
+}
 
 const CONE_VERTEX_SHADER = `
   varying vec3 vWorldPosition;
@@ -155,6 +358,7 @@ export function createVolumetricFog(options) {
   let quality = resolveRenderQuality(options.quality)
   let enabled = true
   let elapsed = 0
+  let forceGeometricFallback = false
   const previousFog = scene.fog
   const group = new THREE.Group()
   group.name = 'VolumetricFog'
@@ -167,6 +371,14 @@ export function createVolumetricFog(options) {
   ]
   group.add(cone, ...mistLayers)
   scene.add(group)
+
+  const screenSpacePass = new ScreenSpaceVolumetricPass({
+    camera,
+    quality,
+  })
+  const screenSpaceComposite = new ShaderPass(SCREEN_SPACE_COMPOSITE_SHADER)
+  screenSpaceComposite.uniforms.tVolume.value = screenSpacePass.target.texture
+  const screenSpacePasses = [screenSpacePass, screenSpaceComposite]
 
   const defaultFog = new THREE.FogExp2(0x0b1d25, RENDER_QUALITY_PRESETS[quality].fogDensity)
   scene.fog = defaultFog
@@ -183,12 +395,32 @@ export function createVolumetricFog(options) {
     cone.material.uniforms.uOpacity.value = preset.volumetricOpacity
     cone.material.uniforms.uColor.value.copy(color)
     defaultFog.density = preset.fogDensity
+    screenSpacePass.setQuality(quality)
+    screenSpaceComposite.uniforms.uStrength.value =
+      quality === 'high' ? 1 : 0.82
+    syncScreenSpace()
+  }
+
+  function syncScreenSpace() {
+    const useRaymarch =
+      enabled &&
+      !forceGeometricFallback &&
+      RENDER_QUALITY_PRESETS[quality].volumetricSteps > 0
+    screenSpacePass.enabled = useRaymarch
+    screenSpaceComposite.enabled = useRaymarch
+    cone.visible = enabled && !useRaymarch
+  }
+
+  function setForceGeometricFallback(value) {
+    forceGeometricFallback = Boolean(value)
+    syncScreenSpace()
   }
 
   function setEnabled(value) {
     enabled = Boolean(value)
     group.visible = enabled
     scene.fog = enabled ? defaultFog : previousFog
+    syncScreenSpace()
   }
 
   function update(dt) {
@@ -209,6 +441,14 @@ export function createVolumetricFog(options) {
 
     cone.material.uniforms.uTime.value = elapsed
     cone.material.uniforms.uLanternPosition.value.copy(lightPosition)
+    screenSpacePass.setRenderState(
+      camera,
+      lightPosition,
+      forward,
+      elapsed,
+      lanternLight?.distance || 28,
+      Math.cos(lanternLight?.angle || Math.PI / 5.2),
+    )
     mistLayers.forEach((layer, index) => {
       layer.material.uniforms.uTime.value = elapsed + index * 5.7
       layer.position.x = Math.sin(elapsed * 0.035 + index) * 1.4
@@ -217,14 +457,20 @@ export function createVolumetricFog(options) {
   }
 
   group.visible = enabled
+  applyQuality(quality)
 
   return {
     group,
     cone,
     mistLayers,
+    screenSpacePass,
+    screenSpaceComposite,
+    screenSpacePasses,
     update,
     setEnabled,
+    setForceGeometricFallback,
     setQuality: applyQuality,
+    isScreenSpaceEnabled: () => screenSpacePass.enabled,
     dispose() {
       scene.fog = previousFog
       scene.remove(group)
@@ -234,6 +480,8 @@ export function createVolumetricFog(options) {
         layer.geometry.dispose()
         layer.material.dispose()
       })
+      screenSpacePass.dispose()
+      screenSpaceComposite.dispose()
     },
   }
 }

@@ -64,10 +64,15 @@ export function createPostProcessing(options) {
   target.texture.colorSpace = THREE.LinearSRGBColorSpace
 
   const composer = new EffectComposer(renderer, target)
+  attachDepthTexture(composer.readBuffer)
+  attachDepthTexture(composer.writeBuffer)
   composer.setPixelRatio(pixelRatio)
   composer.setSize(width, height)
 
   const renderPass = new RenderPass(scene, camera)
+  const preBloomPasses = Array.isArray(options.preBloomPasses)
+    ? options.preBloomPasses.filter(Boolean)
+    : []
   const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(width, height),
     RENDER_QUALITY_PRESETS[quality].bloomStrength,
@@ -77,6 +82,7 @@ export function createPostProcessing(options) {
   const vignettePass = new ShaderPass(VignetteShader)
   const outputPass = new OutputPass()
   composer.addPass(renderPass)
+  preBloomPasses.forEach((pass) => composer.addPass(pass))
   composer.addPass(bloomPass)
   composer.addPass(vignettePass)
   composer.addPass(outputPass)
@@ -107,11 +113,17 @@ export function createPostProcessing(options) {
   }
 
   function render(dt) {
+    preBloomPasses.forEach((pass) => {
+      if (pass.uniforms?.tDepth) {
+        pass.uniforms.tDepth.value = composer.readBuffer.depthTexture
+      }
+    })
     composer.render(dt || 0)
   }
 
   function dispose() {
     composer.dispose()
+    preBloomPasses.forEach((pass) => pass.dispose?.())
     renderPass.dispose?.()
     bloomPass.dispose?.()
     vignettePass.dispose?.()
@@ -135,4 +147,13 @@ export function createPostProcessing(options) {
     getBloomEnabled: () => bloomEnabled,
     dispose,
   }
+}
+
+function attachDepthTexture(target) {
+  if (!target || target.depthTexture) return
+  const depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType)
+  depthTexture.format = THREE.DepthFormat
+  depthTexture.minFilter = THREE.NearestFilter
+  depthTexture.magFilter = THREE.NearestFilter
+  target.depthTexture = depthTexture
 }

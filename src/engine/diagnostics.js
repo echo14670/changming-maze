@@ -102,6 +102,7 @@ export function createDiagnostics(options) {
   }
 
   function getDiagnostics() {
+    const pipelineDiagnostics = pipeline?.getDiagnostics?.() || {}
     return {
       ...renderer.getDiagnostics(),
       seed: state.seed,
@@ -120,6 +121,8 @@ export function createDiagnostics(options) {
             progress: Number(ending.getProgress().toFixed(3)),
           }
         : null,
+      volumetricMode: pipelineDiagnostics.volumetricMode || null,
+      waterReflectionMode: pipelineDiagnostics.waterReflectionMode || null,
       screenshotReady: document.body.dataset.ready === 'true',
     }
   }

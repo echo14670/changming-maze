@@ -123,7 +123,11 @@ await page.evaluate(() => {
     assert(lowQuality.diagnostics.quality === 'low', '画质档未切换到 low')
     assert(lowQuality.pipeline.quality === 'low', '渲染管线未同步 low 画质')
     assert(lowQuality.diagnostics.features.bloom === false, 'low 画质未关闭 Bloom')
-    assert(lowQuality.diagnostics.features.volumetric === false, 'low 画质未关闭体积光')
+    assert(lowQuality.diagnostics.features.volumetric === true, 'low 画质未保留几何体积光回退')
+    assert(
+      lowQuality.pipeline.volumetricMode === 'geometric-fallback',
+      'low 画质体积光未切到 geometric-fallback',
+    )
     assert(lowQuality.diagnostics.features.pbr === false, 'low 画质未切到 Blinn-Phong')
     await page.evaluate(() => window.changming.setQuality('high'))
     const highQuality = await page.evaluate(() => window.changming.getDiagnostics())

@@ -38,7 +38,7 @@ const COMPARISONS = [
   {
     id: '03-water-comparison',
     title: '水面',
-    detail: '四层 Gerstner 波 / 法线扰动 / 月光反射',
+    detail: '四层 Gerstner 波 / 屏幕空间反射 / 岸边深度泡沫',
     feature: 'water',
     view: 'water',
   },
@@ -309,10 +309,21 @@ async function main() {
     assert(initialDiagnostics.triangles > 0, 'triangles is 0')
     assert(initialDiagnostics.fps > 0, 'fps is 0')
     assert(initialDiagnostics.allFeaturesToggleable, 'a render feature cannot be toggled')
+    assert(
+      initialDiagnostics.renderPipeline?.volumetricMode ===
+        'screen-space-raymarch',
+      'high quality did not enable screen-space volumetric raymarch',
+    )
+    assert(
+      initialDiagnostics.renderPipeline?.waterReflectionMode ===
+        'screen-space-raymarch',
+      'water screen-space reflection is unavailable',
+    )
 
     const comparisons = []
     for (const comparison of COMPARISONS) {
       await setAllFeatures(page, true)
+      await page.evaluate(() => window.renderLab.setFeature('rain', false))
       await page.evaluate(
         ({ view }) => window.renderLab.setView(view, true),
         comparison,
@@ -360,6 +371,10 @@ async function main() {
     await waitForStableFrame(page, 400)
     const lowQuality = await page.evaluate(() => window.renderLab.getDiagnostics())
     assert(lowQuality.quality === 'low', 'low quality preset did not apply')
+    assert(
+      lowQuality.renderPipeline?.volumetricMode === 'geometric-fallback',
+      'low quality did not fall back to the geometric light cone',
+    )
 
     await setAllFeatures(page, true)
     await page.evaluate(() => window.renderLab.setQuality('high'))
