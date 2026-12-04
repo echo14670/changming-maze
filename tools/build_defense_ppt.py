@@ -6,9 +6,11 @@ from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTPUT = os.path.join(ROOT, 'docs', '答辩PPT-v1.0.1.pptx')
+IMG = os.path.join(ROOT, 'docs', 'ppt-images')
 
 BG = RGBColor(0x07, 0x13, 0x1A)
 CARD = RGBColor(0x0C, 0x1E, 0x26)
@@ -121,6 +123,21 @@ def set_table(table, rows, column_widths=None, header=True, size=11):
 
 def notes(slide, value):
     slide.notes_slide.notes_text_frame.text = value
+
+
+def picture(slide, filename, left, top, max_width, max_height):
+    path = os.path.join(IMG, filename)
+    with Image.open(path) as image:
+        width, height = image.size
+    scale = min(max_width / width, max_height / height)
+    draw_width = width * scale
+    draw_height = height * scale
+    slide.shapes.add_picture(
+        path,
+        Inches(left), Inches(top),
+        width=Inches(draw_width), height=Inches(draw_height),
+    )
+    return draw_width, draw_height
 
 
 # 1 封面
@@ -255,114 +272,100 @@ notes(slide, '重点讲我负责的集成层：启动顺序固定、事件总线
 slide = slide_new()
 kicker(slide, '05 / WORLD GENERATION')
 title(slide, '迷宫与世界：15×15 DFS、四区域、静态合批')
-bullets(slide, 0.85, 1.85, 6.0, 3.9, [
+bullets(slide, 0.85, 1.8, 5.2, 4.6, [
     'DFS 回溯生成 15×15 网格，随机打乱四方向，保证全连通',
     '中庭 3×3 挖空 + 四条仪式通道，形成灯塔前的视觉轴线',
     'loopRate 0.12 额外打通少量墙，减少“死胡同感”',
     '碰撞：墙体 AABB + 灯塔/火盆圆形碰撞体，圆形玩家半径 0.35m',
     '四区域：外庭 / 水院 / 烬厅 / 中庭，靠材质、灯光、地标辨向',
-], size=13.5)
-card(slide, 7.1, 1.85, 5.3, 2.35, accent=TEAL)
-text(slide, 7.42, 2.02, 4.7, 0.35, '合批账本（第二周 → 第三周）', size=12, color=TEAL, bold=True)
-rows = [
-    ('指标', '第二周', '第三周'),
-    ('世界网格节点', '53', '37'),
-    ('迷宫绘制对象', '22', '13'),
-    ('稳定帧 draw calls（高/低）', '125 / 72', '113 / 59'),
-]
-table = slide.shapes.add_table(4, 3, Inches(7.3), Inches(2.42), Inches(4.9), Inches(1.35)).table
-set_table(table, rows, [2.4, 1.1, 1.1], size=10)
-text(slide, 7.3, 4.35, 4.9, 1.1, '灯塔、火盆、墙帽、地面、标牌尽量实例化 / 合并材质批次；\n区域补光只影响着色，不新增 draw call 批次。', size=10.5, color=MUTED)
+    '合批：世界节点 53→37、绘制对象 22→13，稳定帧 draw calls 高 113 / 低 59',
+], size=12.2)
+picture(slide, 'maze-topdown.png', 6.25, 1.7, 6.6, 4.95)
+text(slide, 6.25, 6.7, 6.6, 0.3, '15×15 DFS 迷宫俯视图（seed 20261205；中庭与入口已标注）', size=9.5, color=MUTED)
 footer(slide, 'B · src/world/, src/maze/', 6)
-notes(slide, '这页讲世界如何生成、如何碰撞、如何把 draw call 压下来；数字来自 measure:world 与交付文档。')
+notes(slide, '这页讲世界如何生成、如何碰撞、如何把 draw call 压下来；数字来自 measure:world 与交付文档。'
+             '右侧俯视图可直接指出中庭、入口与四条仪式通道。')
 
 # 7 渲染管线
 slide = slide_new()
 kicker(slide, '06 / RENDER PIPELINE')
 title(slide, '渲染管线：三光源 + 后处理 + 三档画质')
-bullets(slide, 0.85, 1.85, 6.0, 4.2, [
+bullets(slide, 0.85, 1.8, 5.5, 4.0, [
     '月光 DirectionalLight（阴影）+ 玩家灯笼 SpotLight（动态阴影）+ 火盆点光',
     'PCF Soft 阴影贴图：高 2048 / 中 1536 / 低 1024',
     'PBR（MeshStandardMaterial）↔ Blinn-Phong 可切换',
-    'EffectComposer：Render → 体积光 → Bloom → 暗角 → ACES 输出',
+    'EffectComposer：Render → 体积光 → Bloom → 暗角 → ACES',
     '低画质关闭 Bloom、切 Blinn、体积光降为 4 步',
-], size=13.5)
-flow = [('RenderPass', '场景'), ('Volumetric', '体积光'), ('Bloom', '泛光'), ('Vignette', '暗角'), ('Output', 'ACES')]
-for index, (name, detail) in enumerate(flow):
-    top = 2.0 + index * 0.72
-    card(slide, 7.2, top, 1.9, 0.55, accent=EMBER)
-    text(slide, 7.32, top + 0.1, 1.7, 0.3, name, size=10.5, bold=True)
-    text(slide, 9.25, top + 0.1, 1.3, 0.3, detail, size=10, color=MUTED)
-    if index < len(flow) - 1:
-        text(slide, 9.05, top + 0.12, 0.3, 0.3, '↓', size=11, color=EMBER)
+], size=11.8)
+picture(slide, 'shadow-lights.png', 6.4, 1.8, 6.5, 4.06)
+text(slide, 6.4, 6.0, 6.5, 0.7,
+     '灯笼动态阴影 ON / OFF（同一机位）：右侧关闭阴影后地面与墙面的投影消失。\n'
+     '阴影贴图成本随画质档降低，低画质仍保留阴影以看清路。',
+     size=9.5, color=MUTED, spacing=1.15)
 footer(slide, 'C · src/render/pipeline.js + post-processing.js', 7)
-notes(slide, '强调管线是“可开关、可降级”的：每一项特性都能单独验证，现场可以按 L 切档。')
+notes(slide, '强调管线是“可开关、可降级”的：每一项特性都能单独验证，现场可以按 L 切档。'
+             '右侧是阴影 ON/OFF 对比，注意火盆和墙面的投影。')
 
 # 8 体积光
 slide = slide_new()
 kicker(slide, '07 / VOLUMETRIC')
 title(slide, '关键技术①：屏幕空间体积光（Raymarch）')
-bullets(slide, 0.85, 1.85, 6.0, 4.4, [
+bullets(slide, 0.85, 1.8, 5.4, 4.6, [
     '用深度纹理重建每个像素的世界坐标，得到从相机到场景的射线',
     '沿射线取样 10 步（高）/ 4 步（低），每步判断是否落在灯笼锥体内',
     '锥体半角约 20°，远处按距离与雾噪声衰减，天空方向额外衰减',
     '用场景深度裁剪射线终点：墙后的体积不会继续累加',
     '体积纹理合成前做水平+垂直模糊，消除低分辨率抖动噪点',
-    '低画质仍走低步数 raymarch；几何光锥仅保留为强制回退',
-], size=13)
-text(slide, 7.2, 1.95, 4.9, 0.35, '为什么不用几何光锥？', size=12, color=EMBER, bold=True)
-text(slide, 7.2, 2.4, 4.9, 1.1, '第一人称灯笼就在相机上，空心锥沿轴看会投成“甜甜圈”光圈；\n屏幕空间步进才能得到真正有遮挡的体积感。', size=10.5, color=MUTED)
-card(slide, 7.2, 3.6, 5.0, 1.6, accent=TEAL)
-text(slide, 7.45, 3.75, 4.5, 0.35, '性能保持率 98%', size=13, color=TEAL, bold=True)
-text(slide, 7.45, 4.15, 4.5, 0.9, '几何回退 56.5 / 55.2 FPS → 屏幕空间 55.4 / 54.1 FPS\n（RTX 4060，1440×900）', size=9.5, color=MUTED)
+    '几何光锥只保留为强制回退；暗处按 K 可对比',
+], size=11.2)
+picture(slide, 'volumetric-compare.png', 6.3, 1.8, 6.7, 4.18)
+text(slide, 6.3, 6.15, 6.7, 0.7,
+     '体积光 开 / 关（同一机位）：开启后灯笼周围出现暖色散射与光束。\n'
+     '高/中/低三档均保留；中画质 8 步、低画质 4 步，性能保持率约 98%。',
+     size=9.5, color=MUTED, spacing=1.15)
 footer(slide, 'C1 · src/render/volumetric.js', 8)
 notes(slide, '用简单语言解释 raymarch：从相机往屏幕每个像素发射线，在线上一段段取样，'
-             '只有落在灯笼锥体里的样本才加光，所以墙会挡住光。')
+             '只有落在灯笼锥体里的样本才加光，所以墙会挡住光。右侧同机位开/关对比。')
 
 # 9 水面
 slide = slide_new()
 kicker(slide, '08 / WATER')
 title(slide, '关键技术②：Gerstner 水面 + 屏幕空间反射 + 泡沫')
-bullets(slide, 0.85, 1.85, 6.1, 4.3, [
+bullets(slide, 0.85, 1.8, 5.3, 4.4, [
     '4 组 Gerstner 波叠加（方向、波长、陡度不同），得到真实波峰与法线',
     '每帧捕获不含水面的半分辨率场景颜色与深度',
     '沿反射方向做 20 步屏幕空间射线检测，命中则读取场景颜色',
-    '未命中回退夜空/月光解析反射，保证低画质可读',
-    '岸边泡沫用不透明场景深度算水深，叠加 UV 边缘与径向遮罩',
+    '未命中回退夜空/月光解析反射；岸边泡沫由水深与边缘遮罩计算',
     'rain 开启时水面增加低强度雨环，避免整片过曝',
-], size=13)
-card(slide, 7.2, 1.9, 5.0, 2.2, accent=TEAL)
-text(slide, 7.45, 2.05, 4.5, 0.35, 'Gerstner 波参数（节选）', size=12, color=TEAL, bold=True)
-text(slide, 7.45, 2.45, 4.5, 1.5,
-     '方向 / 波长 / 陡度\n(1, 0.3) / 10.4m / 0.48\n(-0.36, 1) / 6.8m / 0.33\n(0.74, -0.67) / 4.1m / 0.20',
-     size=9.5, color=MUTED, spacing=1.2)
-text(slide, 7.2, 4.2, 5.1, 1.6,
-     '现场演示：按 V 开水面、N 开雨（或 URL ?water=1&rain=1）。\n'
-     '站到入口/岸边面向海面：白色岸边条带是泡沫、圆形涟漪是雨环、\n'
-     '岩石与天空在水面的倒影是 SSR；关水面时恢复 B 模块外海。',
-     size=9.5, color=MUTED, spacing=1.2)
+], size=11.5)
+picture(slide, 'water-ssr-rain.png', 6.2, 1.8, 6.8, 3.85)
+text(slide, 6.2, 5.8, 6.8, 1.0,
+     '演示机位：水面 V + SSR B + 雨 N 全开。\n'
+     '可见岸边/礁石白色泡沫、水面圆形雨环，以及礁石与岸线在深青水面上的倒影。',
+     size=9.5, color=MUTED, spacing=1.15)
 footer(slide, 'C2 / C3 · src/render/water-surface.js + rain.js', 9)
 notes(slide, '水面是“近似但不假”的组合：几何波决定形状，SSR 决定反射内容，深度决定岸边泡沫。'
-             '现场务必演示：按 V 开水面、N 开雨，站在入口朝海面看泡沫、雨环与反射。')
+             '现场演示：V 开水面、N 开雨、B 对比 SSR；右侧是三者全开的演示机位。')
 
 # 10 材质与法线
 slide = slide_new()
 kicker(slide, '09 / MATERIALS')
 title(slide, '材质与法线：100% 程序化，无外部贴图')
-bullets(slide, 0.85, 1.85, 6.0, 3.9, [
+bullets(slide, 0.85, 1.8, 5.4, 4.1, [
     'Canvas 2D 生成石材 / 苔石 / 赤砖 / 大理石纹理，可复现、可调参',
     'makeNormalMap()：从亮度图求相邻像素梯度，生成切线空间法线',
-    '四套墙体材质接入法线贴图，normalScale 0.65–1.05',
+    '四套墙体材质接入法线贴图，normalScale 0.9–1.6',
     '地面保留 bumpMap，墙体用 normalMap，兼顾效果与采样成本',
-    '资产登记：所有纹理、音频均为代码实时生成',
-], size=13)
-card(slide, 7.2, 1.9, 5.0, 2.5, accent=TEAL)
-text(slide, 7.45, 2.05, 4.5, 0.35, '法线贴图怎么做', size=12, color=TEAL, bold=True)
-text(slide, 7.45, 2.45, 4.5, 1.8,
-     '1. 读取纹理亮度作为高度\n2. 取左右/上下像素差 → dx, dy\n3. 归一化 (dx, dy, 1) → RGB\n4. 作为 normalMap 参与逐像素光照',
-     size=10, color=MUTED, spacing=1.25)
+    '按 J 可 A/B 对比；资产登记：纹理/音频均代码实时生成',
+], size=11.8)
+picture(slide, 'normal-compare.png', 6.25, 1.8, 6.8, 3.35)
+text(slide, 6.25, 5.35, 6.8, 1.2,
+     '同一机位、同一灯光，按 J 开关法线贴图。\n'
+     '观察方法：贴近墙、让灯笼以斜角扫过，砖缝与石纹的凹凸明暗最明显；正对光时最弱。',
+     size=9.5, color=MUTED, spacing=1.15)
 footer(slide, 'E1 · src/world/materials.js', 10)
-notes(slide, '解释法线贴图不是“画上去的”，而是从高度差算出来的；这样墙面在灯笼下才有细节。')
+notes(slide, '解释法线贴图不是“画上去的”，而是从高度差算出来的；这样墙面在灯笼下才有细节。'
+             '右侧对比按 J 开关，注意砖缝和石纹的明暗变化。')
 
 # 11 玩法与 UI
 slide = slide_new()
