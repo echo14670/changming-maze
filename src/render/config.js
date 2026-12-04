@@ -22,7 +22,7 @@ export const RENDER_QUALITY_PRESETS = Object.freeze({
     volumetricOpacity: 0.17,
     volumetricSteps: 10,
     volumetricResolutionScale: 0.22,
-    volumetricRayIntensity: 0.011,
+    volumetricRayIntensity: 0.016,
     fogDensity: 0.011,
     rainCount: 1800,
     rainOpacity: 0.4,
@@ -41,7 +41,7 @@ export const RENDER_QUALITY_PRESETS = Object.freeze({
     volumetricOpacity: 0.12,
     volumetricSteps: 8,
     volumetricResolutionScale: 0.18,
-    volumetricRayIntensity: 0.009,
+    volumetricRayIntensity: 0.013,
     fogDensity: 0.009,
     rainCount: 1200,
     rainOpacity: 0.32,
@@ -62,7 +62,7 @@ export const RENDER_QUALITY_PRESETS = Object.freeze({
     // 改为 4 步低分辨率屏幕空间步进，成本仍然很低。
     volumetricSteps: 4,
     volumetricResolutionScale: 0.2,
-    volumetricRayIntensity: 0.008,
+    volumetricRayIntensity: 0.012,
     fogDensity: 0.007,
     rainCount: 720,
     rainOpacity: 0.24,
@@ -88,7 +88,8 @@ export const RENDER_QUALITY_FEATURES = Object.freeze({
   medium: Object.freeze({
     shadow: true,
     lantern: true,
-    volumetric: false,
+    // v1.0.3：中画质也保留体积光（8 步），让三档都有可演示的散射效果。
+    volumetric: true,
     water: false,
     rain: false,
     bloom: true,

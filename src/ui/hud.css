@@ -523,6 +523,64 @@ body[data-phase="ending"] #hud {
   color: rgba(255, 180, 92, 0.62);
 }
 
+/* ---------- 画面效果开关（水面 / SSR / 雨 / 法线 / 体积光） ---------- */
+
+.hud-effects {
+  position: absolute;
+  right: 26px;
+  bottom: 92px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  width: 186px;
+  padding: 5px 7px;
+  border: 1px solid rgba(159, 176, 181, 0.18);
+  background: rgba(5, 12, 15, 0.6);
+  opacity: 0.62;
+  pointer-events: auto;
+  transition: opacity 200ms ease, border-color 200ms ease;
+}
+
+.hud-effects:hover,
+.hud-effects:focus-within {
+  opacity: 1;
+  border-color: var(--hud-line);
+}
+
+.hud-effects button {
+  padding: 3px 7px;
+  border: 1px solid rgba(159, 176, 181, 0.22);
+  background: rgba(7, 19, 26, 0.6);
+  color: var(--hud-muted);
+  font: 10px var(--font-ui);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.hud-effects button.is-on {
+  border-color: rgba(255, 180, 92, 0.6);
+  background: rgba(255, 180, 92, 0.12);
+  color: var(--hud-ember);
+}
+
+.hud-effects button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.hud-effects button:focus-visible {
+  border-color: var(--hud-ember);
+  outline: none;
+}
+
+/* 窄屏隐藏效果面板，避免压住操作提示；快捷键仍然可用。 */
+@media (max-width: 900px) {
+  .hud-effects {
+    display: none;
+  }
+}
+
 /* ---------- 音量控件（E3 的交互，D2 负责不挡 HUD） ---------- */
 
 .hud-audio {

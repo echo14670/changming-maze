@@ -56,7 +56,11 @@ test('low quality uses a cheap raymarch and disables expensive post', () => {
 
 test('quality tiers form a real ladder, not just pixelRatio changes', () => {
   assert.equal(RENDER_QUALITY_FEATURES.high.volumetric, true)
-  assert.equal(RENDER_QUALITY_FEATURES.medium.volumetric, false)
+  // v1.0.3：中画质也保留体积光，低画质步数更少。
+  assert.equal(RENDER_QUALITY_FEATURES.medium.volumetric, true)
+  assert.ok(
+    RENDER_QUALITY_PRESETS.medium.volumetricSteps < RENDER_QUALITY_PRESETS.high.volumetricSteps,
+  )
   assert.equal(RENDER_QUALITY_FEATURES.medium.bloom, true)
   assert.equal(RENDER_QUALITY_FEATURES.low.bloom, false)
 })

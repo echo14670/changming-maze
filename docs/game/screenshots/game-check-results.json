@@ -85,11 +85,11 @@
     },
     "E2 雨声绑定 rain 特性": {
       "ok": true,
-      "detail": "{\"enabled\":true,\"gain\":0.040789417922496796,\"feature\":true}"
+      "detail": "{\"enabled\":true,\"gain\":0.040852293372154236,\"feature\":true}"
     },
     "E2 关闭 rain 后雨声静音": {
       "ok": true,
-      "detail": "{\"enabled\":false,\"gain\":0.005234666634351015}"
+      "detail": "{\"enabled\":false,\"gain\":0.005529341287910938}"
     },
     "E2 脚步声随位移触发": {
       "ok": true,

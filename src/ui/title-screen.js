@@ -37,6 +37,7 @@ export function createTitleScreen(options) {
         <li><kbd>V</kbd> 水面 · <kbd>N</kbd> 雨</li>
         <li><kbd>B</kbd> SSR 反射开关</li>
         <li><kbd>J</kbd> 墙面法线贴图对比</li>
+        <li><kbd>K</kbd> 体积光开关</li>
       </ul>
       <p class="title-hint">点击画面后进入 Pointer Lock 环视；失败时按住拖动</p>
       <p class="title-hint">左下角小地图会记下走过的路 · 结局镜头可按 Esc 跳过</p>

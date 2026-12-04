@@ -235,7 +235,33 @@ export function createHud(options) {
   }
   document.addEventListener('keydown', onQualityKey)
 
-  // 答辩演示快捷键：V 开关水面（SSR + 岸边泡沫），N 开关雨（雨丝 + 水面雨环）。
+  // 答辩演示快捷键：V 水面 / N 雨 / B SSR / J 法线 / K 体积光。
+  const effectButtons = [...document.querySelectorAll('[data-effect]')]
+
+  function effectState(name) {
+    if (name === 'ssr') {
+      return Boolean(
+        renderer?.getFeatures?.().water &&
+          window.__changming?.pipeline?.water?.isScreenSpaceReflectionEnabled?.(),
+      )
+    }
+    if (name === 'normal') {
+      return Boolean(window.__changming?.world?.materials?.wall?.courtyard?.normalMap)
+    }
+    return Boolean(renderer?.getFeatures?.()[name])
+  }
+
+  function syncEffectButtons() {
+    const waterOn = effectState('water')
+    for (const button of effectButtons) {
+      const name = button.dataset.effect
+      const on = effectState(name)
+      button.classList.toggle('is-on', on)
+      button.setAttribute('aria-pressed', on ? 'true' : 'false')
+      if (name === 'ssr') button.disabled = !waterOn
+    }
+  }
+
   function toggleFeature(name) {
     const features = renderer?.getFeatures?.()
     if (!features || !renderer?.setFeature) return
@@ -248,12 +274,18 @@ export function createHud(options) {
           ? '看向海面/岸边：屏幕空间反射、岸边泡沫；再按 N 可加雨环'
           : '恢复 B 模块外海；按 V 可再次开启',
       )
+    } else if (name === 'volumetric') {
+      showToast(
+        next ? '体积光已开启' : '体积光已关闭',
+        next ? '在暗处/雾里看灯笼周围的光束与光晕' : '只保留灯笼照明，没有体积散射',
+      )
     } else {
       showToast(
         next ? '雨已开启' : '雨已关闭',
         next ? '雨丝 + 水面雨环（建议先按 V 开启水面）' : '',
       )
     }
+    syncEffectButtons()
   }
 
   function toggleReflection() {
@@ -261,6 +293,7 @@ export function createHud(options) {
     const water = window.__changming?.pipeline?.water
     if (!features?.water) {
       showToast('先按 V 开启水面', 'SSR 反射只在水面开启时生效')
+      syncEffectButtons()
       return
     }
     if (!water?.setScreenSpaceReflection) return
@@ -272,6 +305,7 @@ export function createHud(options) {
         ? '礁石/灯塔/岸线的倒影来自屏幕空间反射'
         : '只剩天空解析反射，可对比水面倒影差异',
     )
+    syncEffectButtons()
   }
 
   function toggleNormalMaps() {
@@ -298,6 +332,7 @@ export function createHud(options) {
         ? '贴近墙、让灯光以很斜的角度扫过：砖缝/石纹会有凹凸明暗'
         : '只剩基础色与 bump，对比墙面细节差异',
     )
+    syncEffectButtons()
   }
 
   const onFeatureKey = (event) => {
@@ -315,9 +350,25 @@ export function createHud(options) {
     } else if (event.code === 'KeyJ') {
       event.preventDefault()
       toggleNormalMaps()
+    } else if (event.code === 'KeyK') {
+      event.preventDefault()
+      toggleFeature('volumetric')
     }
   }
   document.addEventListener('keydown', onFeatureKey)
+
+  // UI 按钮与快捷键共用同一套 toggle；图标状态在点击/键盘/URL 初始化后同步。
+  for (const button of effectButtons) {
+    button.addEventListener('click', () => {
+      const name = button.dataset.effect
+      if (name === 'ssr') toggleReflection()
+      else if (name === 'normal') toggleNormalMaps()
+      else toggleFeature(name)
+    })
+  }
+  requestAnimationFrame(syncEffectButtons)
+  window.setTimeout(syncEffectButtons, 350)
+  events?.on('game:start', () => syncEffectButtons())
 
   return {
     setCount,

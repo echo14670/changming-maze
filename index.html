@@ -114,7 +114,15 @@
       <span><kbd>M</kbd>静音</span>
       <span><kbd>V</kbd>水面 <kbd>N</kbd>雨</span>
     </div>
-        <!-- 音量 / 静音（E3 交互，D2 负责位置不挡 HUD） -->
+        <!-- 画面效果快捷开关：水面 / SSR / 雨 / 法线 / 体积光 -->
+    <div id="effect-controls" class="hud-effects" role="group" aria-label="画面效果开关">
+      <button type="button" data-effect="water" aria-pressed="false" title="快捷键 V">水面</button>
+      <button type="button" data-effect="ssr" aria-pressed="false" title="快捷键 B">反射</button>
+      <button type="button" data-effect="rain" aria-pressed="false" title="快捷键 N">雨</button>
+      <button type="button" data-effect="normal" aria-pressed="false" title="快捷键 J">法线</button>
+      <button type="button" data-effect="volumetric" aria-pressed="true" title="快捷键 K">体积光</button>
+    </div>
+    <!-- 音量 / 静音（E3 交互，D2 负责位置不挡 HUD） -->
     <div id="audio-controls" class="hud-audio">
       <button id="mute-btn" type="button" aria-label="切换静音">🔊 音量</button>
       <input type="range" id="vol-slider" min="0" max="1" step="0.1" value="0.5" aria-label="音量">
