@@ -24,6 +24,7 @@ export function createTitleScreen(options) {
         风暴夜，灯塔熄灭，三枚火种散落在环塔石阵。<br>
         提灯入阵，找回火种，点亮长明。
       </p>
+      <p class="title-goal">入口 → 外庭 / 水院 / 烬厅 → 中庭灯塔大门</p>
       <button id="title-start" type="button">提灯入阵</button>
       <ul class="title-controls">
         <li><kbd>W A S D</kbd> 移动</li>
@@ -31,8 +32,10 @@ export function createTitleScreen(options) {
         <li><kbd>Shift</kbd> 快走</li>
         <li><kbd>E</kbd> 拾取 / 开门</li>
         <li><kbd>R</kbd> 回检查点</li>
+        <li><kbd>L</kbd> 切画质</li>
       </ul>
       <p class="title-hint">点击画面后进入 Pointer Lock 环视；失败时按住拖动</p>
+      <p class="title-hint">左下角小地图会记下走过的路 · 结局镜头可按 Esc 跳过</p>
     </div>`
   document.body.appendChild(overlay)
 

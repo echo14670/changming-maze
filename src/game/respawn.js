@@ -25,7 +25,9 @@ export function createRespawn(options) {
   const initial = cameraRig.getPosition()
   let safe = { x: initial.x, z: initial.z }
   let sampleTimer = 0
-  let stuckTimer = 0
+  // 卡死计时用真实时间而不是累计 dt：dt 被引擎钳到 0.05s，低帧率机器上
+  // 累计值会比墙钟慢好几倍，0.45s 的判定会被拖成十几秒。
+  let stuckSince = 0
   let respawnCount = 0
 
   function syncCheckpoint(x, z) {
@@ -58,7 +60,7 @@ export function createRespawn(options) {
 
   function update(dt) {
     if (state.phase !== 'playing') {
-      stuckTimer = 0
+      stuckSince = 0
       return
     }
     const position = cameraRig.getPosition()
@@ -70,7 +72,7 @@ export function createRespawn(options) {
       !fellOut && world.isWalkable(position.x, position.z, PLAYER_RADIUS)
 
     if (walkable) {
-      stuckTimer = 0
+      stuckSince = 0
       sampleTimer += dt
       if (sampleTimer >= SAFE_SAMPLE_INTERVAL) {
         sampleTimer = 0
@@ -80,9 +82,10 @@ export function createRespawn(options) {
       return
     }
 
-    stuckTimer += dt
-    if (stuckTimer >= STUCK_TIMEOUT) {
-      stuckTimer = 0
+    const now = performance.now()
+    if (!stuckSince) stuckSince = now
+    if (now - stuckSince >= STUCK_TIMEOUT * 1000) {
+      stuckSince = 0
       respawn('auto')
     }
   }
