@@ -214,6 +214,14 @@
       map: options.map || null,
       bumpMap: options.bumpMap || null,
       bumpScale: options.bumpScale == null ? 0.07 : options.bumpScale,
+      normalMap: options.normalMap || null,
+      normalScale:
+        options.normalScale instanceof THREE.Vector2
+          ? options.normalScale
+          : new THREE.Vector2(
+              options.normalScale == null ? 1 : options.normalScale,
+              options.normalScale == null ? 1 : options.normalScale
+            ),
       roughness: options.roughness == null ? 0.86 : options.roughness,
       metalness: options.metalness == null ? 0.02 : options.metalness,
       transparent: !!options.transparent,
@@ -252,30 +260,47 @@
     const marbleMap = texture('marble', drawMarble, 3, 3);
     const woodMap = texture('wood', drawWood, 2, 1);
 
+    // E1：把 makeNormalMap 真正接到四套墙体材质（此前只有函数定义、墙仍是 bumpMap）。
+    function normalTextureFor(map) {
+      const normal = makeNormalMap(THREE, map.image);
+      normal.repeat.copy(map.repeat);
+      normal.wrapS = map.wrapS;
+      normal.wrapT = map.wrapT;
+      normal.anisotropy = map.anisotropy;
+      normal.needsUpdate = true;
+      textures.push(normal);
+      return normal;
+    }
+
+    const stoneNormal = normalTextureFor(stoneMap);
+    const mossNormal = normalTextureFor(mossMap);
+    const brickNormal = normalTextureFor(brickMap);
+    const marbleNormal = normalTextureFor(marbleMap);
+
     const wallMaterials = {
       courtyard: materialWithMap(THREE, {
         map: stoneMap,
-        bumpMap: stoneMap,
-        color: 0xaab3a8,
-        bumpScale: 0.075
+        normalMap: stoneNormal,
+        normalScale: 0.9,
+        color: 0xaab3a8
       }),
       water: materialWithMap(THREE, {
         map: mossMap,
-        bumpMap: mossMap,
-        color: 0x82968b,
-        bumpScale: 0.095
+        normalMap: mossNormal,
+        normalScale: 1.05,
+        color: 0x82968b
       }),
       ember: materialWithMap(THREE, {
         map: brickMap,
-        bumpMap: brickMap,
-        color: 0xae8d7d,
-        bumpScale: 0.065
+        normalMap: brickNormal,
+        normalScale: 0.85,
+        color: 0xae8d7d
       }),
       atrium: materialWithMap(THREE, {
         map: marbleMap,
-        bumpMap: marbleMap,
-        color: 0xbab098,
-        bumpScale: 0.045
+        normalMap: marbleNormal,
+        normalScale: 0.65,
+        color: 0xbab098
       })
     };
 

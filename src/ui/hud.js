@@ -1,6 +1,31 @@
 export function createHud(options) {
-  const { state, events, renderer } = options
+  const { state, events, renderer, audio } = options
   if (!state) throw new Error('createHud: state is required')
+  const audioManager = audio || null
+  const STORAGE_KEYS = { volume: 'changming:volume', muted: 'changming:muted' }
+
+  // E3：音量 / 静音本地记忆；localStorage 异常（隐私模式、配额）时静默降级。
+  function readStored(key) {
+    try {
+      return window.localStorage.getItem(key)
+    } catch {
+      return null
+    }
+  }
+  function writeStored(key, value) {
+    try {
+      window.localStorage.setItem(key, value)
+    } catch {
+      // 忽略：不能持久化时只影响下次启动的默认值。
+    }
+  }
+  const storedVolumeRaw = readStored(STORAGE_KEYS.volume)
+  const storedMutedRaw = readStored(STORAGE_KEYS.muted)
+  const storedVolume = Number(storedVolumeRaw)
+  const initialVolume = Number.isFinite(storedVolume)
+    ? Math.max(0, Math.min(1, storedVolume))
+    : 0.5
+  const initialMuted = storedMutedRaw === '1' || storedMutedRaw === 'true'
 
   const root = document.querySelector('#hud')
   const count = document.querySelector('#ember-count')
@@ -120,26 +145,70 @@ export function createHud(options) {
 
   setCount(state.collected, 3)
   setGuide('找到三枚火种，靠近后按 E 拾取')
-  // ====== 音频 UI 绑定 ======
+  // ====== 音频 UI 绑定（E3：静音 / 音量 + 本地记忆 + 键盘 M） ======
   const muteBtn = document.querySelector('#mute-btn')
   const volSlider = document.querySelector('#vol-slider')
-  
-  if (muteBtn) {
-    muteBtn.addEventListener('click', () => {
-      const audio = window.changming?.audio
-      if (!audio) return
-      audio.setMute(!audio.isMuted)
-      muteBtn.textContent = audio.isMuted ? '🔇 静音' : '🔊 音量'
-      muteBtn.style.color = audio.isMuted ? 'var(--hud-muted)' : 'var(--hud-ember)'
-    })
+
+  function audioOf() {
+    return audioManager || window.changming?.audio || null
   }
 
-  if (volSlider) {
-    volSlider.addEventListener('input', (e) => {
-      const audio = window.changming?.audio
-      if (audio) audio.setVolume(parseFloat(e.target.value))
-    })
+  function syncAudioUi() {
+    const current = audioOf()
+    if (!current) return
+    if (muteBtn) {
+      muteBtn.textContent = current.isMuted ? '🔇 静音' : '🔊 音量'
+      muteBtn.setAttribute('aria-pressed', current.isMuted ? 'true' : 'false')
+      muteBtn.style.color = current.isMuted ? 'var(--hud-muted)' : 'var(--hud-ember)'
+    }
+    if (volSlider && document.activeElement !== volSlider) {
+      volSlider.value = String(current.masterVolume)
+    }
   }
+
+  function setMuted(next) {
+    const current = audioOf()
+    if (!current) return
+    current.setMute(next)
+    writeStored(STORAGE_KEYS.muted, current.isMuted ? '1' : '0')
+    syncAudioUi()
+  }
+
+  function setVolume(next) {
+    const current = audioOf()
+    if (!current) return
+    current.setVolume(next)
+    writeStored(STORAGE_KEYS.volume, String(current.masterVolume))
+  }
+
+  // 恢复上次的音量 / 静音（此时 AudioContext 可能尚未解锁，字段先写入即可）。
+  if (audioManager) {
+    audioManager.setVolume(initialVolume)
+    audioManager.setMute(initialMuted)
+  }
+  if (volSlider) volSlider.value = String(initialVolume)
+  syncAudioUi()
+
+  muteBtn?.addEventListener('click', () => {
+    const current = audioOf()
+    if (!current) return
+    setMuted(!current.isMuted)
+  })
+
+  volSlider?.addEventListener('input', (event) => {
+    setVolume(parseFloat(event.target.value))
+  })
+
+  const onMuteKey = (event) => {
+    if (event.code !== 'KeyM' || event.repeat) return
+    if (state.phase !== 'playing') return
+    const current = audioOf()
+    if (!current) return
+    event.preventDefault()
+    setMuted(!current.isMuted)
+    showToast(current.isMuted ? '已静音' : '声音已开启', '按 M 或右下角按钮切换')
+  }
+  document.addEventListener('keydown', onMuteKey)
   // ==========================
   // 画质快捷键（D3，答辩现场用）：L 循环 高 → 中 → 低 → 高，
   // 走 UI 自己的通道（renderer.setQuality → quality:change），不需要开发者工具。
@@ -178,6 +247,7 @@ export function createHud(options) {
       offGate?.()
       clearTimeout(toastTimer)
       document.removeEventListener('keydown', onQualityKey)
+      document.removeEventListener('keydown', onMuteKey)
     },
   }
 }

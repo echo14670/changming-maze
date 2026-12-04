@@ -23,9 +23,11 @@
 - `R` 检查点回退与落水/卡死自动重生；
 - Canvas 2D 小地图 + 迷雾（走过格揭示、大门/火种/玩家标记）；
 - `window.changming` 诊断接口；
-- Playwright 冒烟测试，自动验证三枚火种均可拾取。
-
-玩家正式控制器、结局镜头和正式音频仍在各自模块开发中。
+- Playwright 冒烟测试，自动验证三枚火种均可拾取；
+- **v1.0（第三周）**：屏幕空间体积光（低画质几何回退）、水面 SSR + 岸边泡沫 + 雨夜组合、
+  四区补光与第三轮合批、结局表现层（4 条字幕 + 标题 + 名单）、`Esc` 跳过、
+  程序化音频闭环（雨 / 火盆 / 脚步）、音量静音本地记忆、四套墙体法线贴图；
+- 一键发布：`npm run package:release` 生成 `file://` 可运行的 v1.0.0 压缩包。
 
 ## 团队
 
@@ -72,17 +74,22 @@ npm run build     # esbuild 打包到 dist/bundle.js
 npm run watch     # 开发时监听
 npm run test:config  # 渲染特性/画质组合的 Node 侧契约测试（CI 也跑）
 npm run test:maze    # 15×15 规格、同 seed 一致性、100 个 seed 可达性（CI 也跑）
+npm run test:game    # 玩法/UI 自检（29 项：布局、迷雾、重生、音频、结局）
+npm run test:ending  # 结局镜头（5 控制点/13 秒/跳过/完成屏/重开）
 npm test          # Playwright 冒烟测试（先 build，Chrome + Edge）
 npm run measure:world  # B 场景网格、实例批次、材质与 draw call 统计
+npm run measure:perf   # 1920×1080 DPR2 真 GPU：真实路线 FPS + p99 frame time
 npm run capture:main-render  # 主场景五组对比图 + Chrome/Edge 性能记录
+npm run package:release      # 生成 release/changming-maze-v1.0.0.zip
 ```
 
 构建后双击 `index.html` 即可运行（`file://`，不需要本地服务器）。
 
-当前已接入：迷宫世界、第一人称移动、火种拾取与 HUD、标题界面、`R` 检查点、小地图，
-以及黄勇杰的渲染管线（三光源 / 阴影 / 体积光 / Gerstner 水面 / 雨与涟漪 / Bloom /
-PBR↔Blinn 特性开关）。
-调试参数：`index.html?quality=low&water=1&rain=1&bloom=0`。结局镜头仍待接入（第三周）。
+当前已接入：迷宫世界、第一人称移动、火种拾取与 HUD、标题界面、`R` 检查点、小地图、
+渲染管线（三光源 / 阴影 / 屏幕空间体积光 / Gerstner + SSR 水面 / 雨与涟漪 / Bloom /
+PBR↔Blinn 特性开关）、结局镜头与字幕 / 名单、程序化环境音与音量记忆。
+调试参数：`index.html?quality=low&water=1&rain=1&bloom=0&ending=0`。
+第三周答辩材料见 [答辩 PPT](docs/第三周答辩PPT.pptx) 与 [v1.0.0 发布说明](docs/发布说明-v1.0.0.md)。
 
 ## 操作
 
@@ -93,6 +100,9 @@ PBR↔Blinn 特性开关）。
 | `Shift` | 快走 |
 | `E` | 靠近火种后拾取；集齐后操作中央灯塔大门 |
 | `R` | 回到最近检查点；落水/卡死时自动重生 |
+| `L` | 循环切换画质（高 → 中 → 低） |
+| `M` | 静音切换（也可点右下角音量控件） |
+| `Esc` | 跳过结局镜头（答辩兜底） |
 | `Enter / Space` | 标题界面开始游戏（也可直接点击） |
 
 火种拾取采用宽松判定：约 2 m 内靠近即可聚焦，2–4.5 m 内只需把火种放进较宽的视线范围。屏幕会自动显示目标距离和 `E` 提示。
@@ -107,9 +117,16 @@ PBR↔Blinn 特性开关）。
 - [王圣杰第二周交付](docs/world/王圣杰-第二周交付.md)
 - [王圣杰第三周交付](docs/world/王圣杰-第三周交付.md)
 - [黄勇杰第二周交付](docs/render/黄勇杰-第二周交付.md)
+- [黄勇杰第三周交付](docs/render/黄勇杰-第三周交付.md)
 - [张洋第二周交付](docs/game/张洋-第二周交付.md)
+- [张洋第三周交付](docs/game/张洋-第三周交付.md)
+- [张洋演示脚本](docs/game/张洋-演示脚本.md)
+- [林子涵第三周交付（集成 / 性能 / 发布）](docs/game/林子涵-第三周交付.md)
+- [吴嘉晔第三周交付（材质 / 音频 / 测试）](docs/audio/吴嘉晔-第三周交付.md)
 - [四区域截图](docs/world/screenshots/)
+- [第三周答辩 PPT](docs/第三周答辩PPT.pptx)
 - [v0.5.0 发布说明](docs/发布说明-v0.5.0.md)
+- [v1.0.0 发布说明](docs/发布说明-v1.0.0.md)
 - [接口文档](docs/接口文档.md)
 - [提交与协作说明](docs/提交与协作说明.md)
 - [开源模型渲染方案](docs/开源模型渲染方案.md)
