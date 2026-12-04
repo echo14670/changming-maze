@@ -162,16 +162,16 @@ const WATER_FRAGMENT_SHADER = `
     float ssrHit = uReflectionEnabled > 0.5
       ? screenSpaceReflection(vWorldPosition, normal, viewDirection, ssrColor)
       : 0.0;
-    vec3 reflection = mix(skyReflection, ssrColor * 0.64, ssrHit * 0.76);
+    vec3 reflection = mix(skyReflection, ssrColor * 0.8, ssrHit * 0.92);
     float moonAlignment = max(dot(normal, normalize(uMoonDirection)), 0.0);
     float broadGlint = pow(moonAlignment, 22.0);
     float sharpGlint = pow(max(dot(reflected, normalize(uMoonDirection)), 0.0), 180.0);
     float stripe = smoothstep(0.88, 1.0, sin(p.x * 0.56 - p.y * 0.23 + uTime * 0.8));
 
     vec3 deep = mix(uDeepColor, uShallowColor, 0.34 + h * 0.08);
-    vec3 color = mix(deep, reflection, fresnel * 0.74);
-    color += uMoonColor * broadGlint * (0.16 + stripe * 0.22);
-    color += uMoonColor * sharpGlint * 2.2;
+    vec3 color = mix(deep, reflection, fresnel * 0.62);
+    color += uMoonColor * broadGlint * (0.08 + stripe * 0.1);
+    color += uMoonColor * sharpGlint * 1.2;
     color += uShallowColor * pow(max(normal.y, 0.0), 10.0) * 0.08;
     color += vec3(0.035, 0.06, 0.065) * rings;
 

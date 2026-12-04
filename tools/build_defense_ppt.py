@@ -336,9 +336,14 @@ text(slide, 7.45, 2.05, 4.5, 0.35, 'Gerstner 波参数（节选）', size=12, co
 text(slide, 7.45, 2.45, 4.5, 1.5,
      '方向 / 波长 / 陡度\n(1, 0.3) / 10.4m / 0.48\n(-0.36, 1) / 6.8m / 0.33\n(0.74, -0.67) / 4.1m / 0.20',
      size=9.5, color=MUTED, spacing=1.2)
-text(slide, 7.2, 4.35, 5.0, 1.5, 'water 开关关闭时：不执行水面 pass，B 模块外海恢复显示，\n零额外开销；默认关闭，按需开启。', size=10.5, color=MUTED)
+text(slide, 7.2, 4.2, 5.1, 1.6,
+     '现场演示：按 V 开水面、N 开雨（或 URL ?water=1&rain=1）。\n'
+     '站到入口/岸边面向海面：白色岸边条带是泡沫、圆形涟漪是雨环、\n'
+     '岩石与天空在水面的倒影是 SSR；关水面时恢复 B 模块外海。',
+     size=9.5, color=MUTED, spacing=1.2)
 footer(slide, 'C2 / C3 · src/render/water-surface.js + rain.js', 9)
-notes(slide, '水面是“近似但不假”的组合：几何波决定形状，SSR 决定反射内容，深度决定岸边泡沫。')
+notes(slide, '水面是“近似但不假”的组合：几何波决定形状，SSR 决定反射内容，深度决定岸边泡沫。'
+             '现场务必演示：按 V 开水面、N 开雨，站在入口朝海面看泡沫、雨环与反射。')
 
 # 10 材质与法线
 slide = slide_new()

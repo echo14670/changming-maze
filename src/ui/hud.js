@@ -235,6 +235,40 @@ export function createHud(options) {
   }
   document.addEventListener('keydown', onQualityKey)
 
+  // 答辩演示快捷键：V 开关水面（SSR + 岸边泡沫），N 开关雨（雨丝 + 水面雨环）。
+  function toggleFeature(name) {
+    const features = renderer?.getFeatures?.()
+    if (!features || !renderer?.setFeature) return
+    const next = !features[name]
+    if (!renderer.setFeature(name, next)) return
+    if (name === 'water') {
+      showToast(
+        next ? '水面已开启' : '水面已关闭',
+        next
+          ? '看向海面/岸边：屏幕空间反射、岸边泡沫；再按 N 可加雨环'
+          : '恢复 B 模块外海；按 V 可再次开启',
+      )
+    } else {
+      showToast(
+        next ? '雨已开启' : '雨已关闭',
+        next ? '雨丝 + 水面雨环（建议先按 V 开启水面）' : '',
+      )
+    }
+  }
+
+  const onFeatureKey = (event) => {
+    if (event.repeat) return
+    if (state.phase !== 'playing' && state.phase !== 'ending') return
+    if (event.code === 'KeyV') {
+      event.preventDefault()
+      toggleFeature('water')
+    } else if (event.code === 'KeyN') {
+      event.preventDefault()
+      toggleFeature('rain')
+    }
+  }
+  document.addEventListener('keydown', onFeatureKey)
+
   return {
     setCount,
     setInteraction,
@@ -250,6 +284,7 @@ export function createHud(options) {
       clearTimeout(toastTimer)
       document.removeEventListener('keydown', onQualityKey)
       document.removeEventListener('keydown', onMuteKey)
+      document.removeEventListener('keydown', onFeatureKey)
     },
   }
 }
