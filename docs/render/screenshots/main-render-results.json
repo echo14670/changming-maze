@@ -1,39 +1,41 @@
 {
-  "generatedAt": "2026-11-24T13:18:34.136Z",
+  "generatedAt": "2026-12-04T04:43:17.227Z",
   "seed": 20261205,
-  "viewport": "1440x900",
-  "note": "Headless numbers are regression measurements on the detected GPU and may differ from an interactive session.",
+  "comparisonViewport": "1440x900",
+  "performanceViewport": "1920x1080",
+  "performanceDeviceScaleFactor": 2,
+  "note": "Comparison shots use 1440x900. Performance uses a 1920x1080 viewport with DPR2 and p99 frame-time sampling.",
   "capture": {
     "browser": "Chrome",
     "comparisons": [
       {
         "id": "main-01-shadow-comparison",
         "feature": "shadow",
-        "averagePixelDifference": 6.065,
+        "averagePixelDifference": 5.703,
         "output": "docs/render/screenshots/main-01-shadow-comparison.png"
       },
       {
         "id": "main-02-volumetric-fog-comparison",
         "feature": "volumetric",
-        "averagePixelDifference": 0.536,
+        "averagePixelDifference": 9.128,
         "output": "docs/render/screenshots/main-02-volumetric-fog-comparison.png"
       },
       {
         "id": "main-03-water-comparison",
         "feature": "water",
-        "averagePixelDifference": 8.083,
+        "averagePixelDifference": 8.654,
         "output": "docs/render/screenshots/main-03-water-comparison.png"
       },
       {
         "id": "main-04-post-processing-comparison",
         "feature": "bloom",
-        "averagePixelDifference": 7.581,
+        "averagePixelDifference": 6.169,
         "output": "docs/render/screenshots/main-04-post-processing-comparison.png"
       },
       {
         "id": "main-05-rain-comparison",
         "feature": "rain",
-        "averagePixelDifference": 0.099,
+        "averagePixelDifference": 7.251,
         "output": "docs/render/screenshots/main-05-rain-comparison.png"
       }
     ],
@@ -42,17 +44,28 @@
   "performance": [
     {
       "browser": "Chrome",
-      "viewport": "1440x900",
+      "viewport": "1920x1080",
+      "deviceScaleFactor": 2,
       "mode": "headless",
       "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
       "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028E0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
       "glError": 0,
       "high": {
+        "label": "high",
         "quality": "high",
-        "fps": 292.3,
-        "sampleFrames": 731,
-        "drawCalls": 256,
-        "triangles": 191331,
+        "frames": 300,
+        "fps": 55.4,
+        "frameTimeMs": {
+          "average": 18.06,
+          "p50": 16.7,
+          "p95": 36.7,
+          "p99": 36.9
+        },
+        "drawCalls": {
+          "average": 132,
+          "max": 132
+        },
+        "triangles": 182265,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -63,49 +76,109 @@
           "pbr": true,
           "ssao": false
         },
-        "pixelRatio": 1,
+        "volumetricMode": "screen-space-raymarch",
+        "waterReflectionMode": "screen-space-raymarch",
+        "pixelRatio": 2,
         "size": {
-          "width": 1440,
-          "height": 900
+          "width": 3840,
+          "height": 2160
         }
       },
-      "low": {
-        "quality": "low",
-        "fps": 300,
-        "sampleFrames": 750,
-        "drawCalls": 163,
-        "triangles": 113677,
+      "highGeometricFallback": {
+        "label": "high-geometric-fallback",
+        "quality": "high",
+        "frames": 300,
+        "fps": 56.5,
+        "frameTimeMs": {
+          "average": 17.69,
+          "p50": 16.7,
+          "p95": 36.6,
+          "p99": 36.8
+        },
+        "drawCalls": {
+          "average": 131,
+          "max": 131
+        },
+        "triangles": 183091,
         "features": {
           "shadow": true,
           "lantern": true,
-          "volumetric": false,
+          "volumetric": true,
+          "water": false,
+          "rain": false,
+          "bloom": true,
+          "pbr": true,
+          "ssao": false
+        },
+        "volumetricMode": "geometric-fallback",
+        "waterReflectionMode": "screen-space-raymarch",
+        "pixelRatio": 2,
+        "size": {
+          "width": 3840,
+          "height": 2160
+        }
+      },
+      "raymarchFpsRetention": 0.981,
+      "low": {
+        "label": "low",
+        "quality": "low",
+        "frames": 1501,
+        "fps": 300.1,
+        "frameTimeMs": {
+          "average": 3.33,
+          "p50": 3.3,
+          "p95": 3.5,
+          "p99": 3.5
+        },
+        "drawCalls": {
+          "average": 81,
+          "max": 81
+        },
+        "triangles": 106107,
+        "features": {
+          "shadow": true,
+          "lantern": true,
+          "volumetric": true,
           "water": false,
           "rain": false,
           "bloom": false,
           "pbr": false,
           "ssao": false
         },
+        "volumetricMode": "geometric-fallback",
+        "waterReflectionMode": "screen-space-raymarch",
         "pixelRatio": 1,
         "size": {
-          "width": 1440,
-          "height": 900
+          "width": 1920,
+          "height": 1080
         }
       },
       "consoleErrors": []
     },
     {
       "browser": "Edge",
-      "viewport": "1440x900",
+      "viewport": "1920x1080",
+      "deviceScaleFactor": 2,
       "mode": "headless",
       "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
       "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028E0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
       "glError": 0,
       "high": {
+        "label": "high",
         "quality": "high",
-        "fps": 278.8,
-        "sampleFrames": 697,
-        "drawCalls": 256,
-        "triangles": 191331,
+        "frames": 300,
+        "fps": 54.1,
+        "frameTimeMs": {
+          "average": 18.47,
+          "p50": 16.7,
+          "p95": 36.7,
+          "p99": 39.3
+        },
+        "drawCalls": {
+          "average": 132,
+          "max": 132
+        },
+        "triangles": 182265,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -116,32 +189,81 @@
           "pbr": true,
           "ssao": false
         },
-        "pixelRatio": 1,
+        "volumetricMode": "screen-space-raymarch",
+        "waterReflectionMode": "screen-space-raymarch",
+        "pixelRatio": 2,
         "size": {
-          "width": 1440,
-          "height": 900
+          "width": 3840,
+          "height": 2160
         }
       },
-      "low": {
-        "quality": "low",
-        "fps": 299.8,
-        "sampleFrames": 750,
-        "drawCalls": 163,
-        "triangles": 113677,
+      "highGeometricFallback": {
+        "label": "high-geometric-fallback",
+        "quality": "high",
+        "frames": 300,
+        "fps": 55.2,
+        "frameTimeMs": {
+          "average": 18.12,
+          "p50": 16.7,
+          "p95": 36.6,
+          "p99": 36.8
+        },
+        "drawCalls": {
+          "average": 131,
+          "max": 131
+        },
+        "triangles": 183091,
         "features": {
           "shadow": true,
           "lantern": true,
-          "volumetric": false,
+          "volumetric": true,
+          "water": false,
+          "rain": false,
+          "bloom": true,
+          "pbr": true,
+          "ssao": false
+        },
+        "volumetricMode": "geometric-fallback",
+        "waterReflectionMode": "screen-space-raymarch",
+        "pixelRatio": 2,
+        "size": {
+          "width": 3840,
+          "height": 2160
+        }
+      },
+      "raymarchFpsRetention": 0.98,
+      "low": {
+        "label": "low",
+        "quality": "low",
+        "frames": 1501,
+        "fps": 300.1,
+        "frameTimeMs": {
+          "average": 3.33,
+          "p50": 3.3,
+          "p95": 3.5,
+          "p99": 3.5
+        },
+        "drawCalls": {
+          "average": 81,
+          "max": 81
+        },
+        "triangles": 106107,
+        "features": {
+          "shadow": true,
+          "lantern": true,
+          "volumetric": true,
           "water": false,
           "rain": false,
           "bloom": false,
           "pbr": false,
           "ssao": false
         },
+        "volumetricMode": "geometric-fallback",
+        "waterReflectionMode": "screen-space-raymarch",
         "pixelRatio": 1,
         "size": {
-          "width": 1440,
-          "height": 900
+          "width": 1920,
+          "height": 1080
         }
       },
       "consoleErrors": []

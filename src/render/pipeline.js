@@ -49,6 +49,8 @@ export function createRenderPipeline(options) {
   })
   const water = createWaterSurface({
     scene,
+    camera,
+    renderer,
     quality,
     ...(options.water || {}),
   })
@@ -62,6 +64,7 @@ export function createRenderPipeline(options) {
     scene,
     camera,
     quality,
+    preBloomPasses: volumetric.screenSpacePasses,
   })
 
   const handlers = {
@@ -78,9 +81,11 @@ export function createRenderPipeline(options) {
     },
     water(enabled) {
       water.setEnabled(enabled)
+      rain.setGroundRipplesEnabled(!enabled)
     },
     rain(enabled) {
       rain.setEnabled(enabled)
+      water.setRainAmount(enabled ? 1 : 0)
     },
     bloom(enabled) {
       post.setBloom(enabled)
@@ -184,6 +189,12 @@ export function createRenderPipeline(options) {
         quality,
         features: { ...features },
         qualityFeatures: { ...RENDER_QUALITY_FEATURES[quality] },
+        volumetricMode: volumetric.isScreenSpaceEnabled()
+          ? 'screen-space-raymarch'
+          : 'geometric-fallback',
+        waterReflectionMode: water.isScreenSpaceReflectionEnabled()
+          ? 'screen-space-raymarch'
+          : 'sky-fallback',
         lightingModelMaterials: lightingModel.getMaterialCount(),
         renderTarget: {
           width: post.composer.readBuffer.width,

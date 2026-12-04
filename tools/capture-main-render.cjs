@@ -42,14 +42,14 @@ const COMPARISONS = [
   {
     id: 'main-02-volumetric-fog-comparison',
     title: '主场景 · 雾与体积光',
-    detail: '迷宫指数雾 / 地面雾层 / 灯笼体积光',
+    detail: '指数雾 / 灯笼屏幕空间体积光 / 低画质几何回退',
     feature: 'volumetric',
     pose: { position: [0, 1.62, 35], look: { yaw: 0, pitch: -0.04 } },
   },
   {
     id: 'main-03-water-comparison',
     title: '主场景 · 水面',
-    detail: '外海 Gerstner 波 / 法线扰动 / 月光反射',
+    detail: 'Gerstner 波 / 屏幕空间反射 / 岸边深度泡沫',
     feature: 'water',
     pose: {
       position: [0, 1.62, 43],
@@ -65,11 +65,14 @@ const COMPARISONS = [
   },
   {
     id: 'main-05-rain-comparison',
-    title: '主场景 · 雨与涟漪',
-    detail: '相机局部雨丝 / 程序化地面涟漪',
+    title: '主场景 · 雨夜全景',
+    detail: '雨丝 / 水面涟漪 / Gerstner 反射 / 灯笼体积光',
     feature: 'rain',
     minimumDifference: 0.0005,
-    pose: { position: [0, 1.62, 35], look: { yaw: 0, pitch: -0.08 } },
+    pose: {
+      position: [0, 1.62, 42.5],
+      look: { yaw: Math.PI, pitch: -0.17 },
+    },
   },
 ]
 
@@ -106,7 +109,7 @@ async function waitForStableFrame(page, milliseconds = 850) {
   await page.waitForTimeout(milliseconds)
 }
 
-async function preparePage(browserConfig) {
+async function preparePage(browserConfig, options = {}) {
   const browser = await chromium.launch({
     executablePath: browserConfig.executablePath,
     headless: true,
@@ -117,8 +120,8 @@ async function preparePage(browserConfig) {
     ],
   })
   const page = await browser.newPage({
-    viewport: { width: 1440, height: 900 },
-    deviceScaleFactor: 1,
+    viewport: options.viewport || { width: 1440, height: 900 },
+    deviceScaleFactor: options.deviceScaleFactor || 1,
   })
   const errors = []
   page.on('console', (message) => {
@@ -132,9 +135,15 @@ async function preparePage(browserConfig) {
     null,
     { timeout: 30000 },
   )
+  await page.evaluate(() => window.__changming.titleScreen.start())
+  await page.waitForFunction(
+    () => window.changming?.getState?.().phase === 'playing',
+    null,
+    { timeout: 10000 },
+  )
   await page.addStyleTag({
     content:
-      '#hud, .placeholder { display: none !important; } body { background: #02070a !important; }',
+      '#hud, .placeholder, #title-screen { display: none !important; } body { background: #02070a !important; }',
   })
   return { browser, page, errors }
 }
@@ -380,58 +389,114 @@ async function captureComparisons(browserConfig, composePage) {
 }
 
 async function samplePerformance(browserConfig) {
-  const { browser, page, errors } = await preparePage(browserConfig)
+  const viewport = { width: 1920, height: 1080 }
+  const deviceScaleFactor = 2
+  const { browser, page, errors } = await preparePage(browserConfig, {
+    viewport,
+    deviceScaleFactor,
+  })
   try {
     await page.evaluate(() => {
       window.changming.teleport([0, 1.62, 35])
       window.__changming.cameraRig.setLook(0, -0.04)
       window.changming.setQuality('high')
     })
-    await waitForStableFrame(page, 3500)
+    await waitForStableFrame(page, 2500)
 
-    async function sample(quality) {
-      return page.evaluate(async (nextQuality) => {
+    async function sample(quality, label = quality) {
+      const result = await page.evaluate(async (nextQuality) => {
         const api = window.changming
         api.setQuality(nextQuality)
         const wait = (milliseconds) =>
           new Promise((resolve) => setTimeout(resolve, milliseconds))
 
-        await wait(3500)
+        await wait(2200)
         await new Promise((resolve) => requestAnimationFrame(resolve))
 
         const result = await new Promise((resolve) => {
-          let frames = 0
-          const startedAt = performance.now()
+          const frameTimes = []
+          const drawCalls = []
+          let previous = performance.now()
+          let lastSample = previous
           function frame(now) {
-            frames += 1
-            if (now - startedAt >= 2500) {
+            frameTimes.push(now - previous)
+            previous = now
+            if (now - lastSample >= 180) {
+              lastSample = now
+              drawCalls.push(api.getDiagnostics().drawCalls)
+            }
+            if (frameTimes.length >= 300 && now - frameTimes.startedAt >= 5000) {
               resolve({
-                elapsedMs: now - startedAt,
-                frames,
+                frameTimes,
+                drawCalls,
               })
               return
             }
             requestAnimationFrame(frame)
           }
+          frameTimes.startedAt = performance.now()
           requestAnimationFrame(frame)
         })
 
         const diagnostics = api.getDiagnostics()
+        const sorted = [...result.frameTimes].sort((a, b) => a - b)
+        const average =
+          result.frameTimes.reduce((sum, value) => sum + value, 0) /
+          Math.max(1, result.frameTimes.length)
+        const percentile = (ratio) =>
+          sorted[
+            Math.min(
+              sorted.length - 1,
+              Math.max(0, Math.ceil(sorted.length * ratio) - 1),
+            )
+          ]
         return {
           quality: diagnostics.quality,
-          fps: Number(((result.frames * 1000) / result.elapsedMs).toFixed(1)),
-          sampleFrames: result.frames,
-          drawCalls: diagnostics.drawCalls,
+          frames: result.frameTimes.length,
+          fps: Number((1000 / average).toFixed(1)),
+          frameTimeMs: {
+            average: Number(average.toFixed(2)),
+            p50: Number(percentile(0.5).toFixed(2)),
+            p95: Number(percentile(0.95).toFixed(2)),
+            p99: Number(percentile(0.99).toFixed(2)),
+          },
+          drawCalls: {
+            average: Number(
+              (
+                result.drawCalls.reduce((sum, value) => sum + value, 0) /
+                Math.max(1, result.drawCalls.length)
+              ).toFixed(1),
+            ),
+            max: result.drawCalls.length
+              ? Math.max(...result.drawCalls)
+              : 0,
+          },
           triangles: diagnostics.triangles,
           features: diagnostics.features,
+          volumetricMode: diagnostics.volumetricMode,
+          waterReflectionMode: diagnostics.waterReflectionMode,
           pixelRatio: diagnostics.pixelRatio,
           size: diagnostics.size,
         }
       }, quality)
+      return { label, ...result }
     }
 
     const high = await sample('high')
+    await page.evaluate(() => {
+      window.__changming.pipeline.volumetric.setForceGeometricFallback(true)
+    })
+    const highGeometricFallback = await sample('high', 'high-geometric-fallback')
+    await page.evaluate(() => {
+      window.__changming.pipeline.volumetric.setForceGeometricFallback(false)
+    })
     const low = await sample('low')
+    const raymarchRetention =
+      high.fps / Math.max(0.1, highGeometricFallback.fps)
+    assert(
+      raymarchRetention >= 0.85,
+      `screen-space volumetric retained ${(raymarchRetention * 100).toFixed(1)}% FPS, expected >= 85%`,
+    )
     await page.evaluate(() => window.changming.setQuality('high'))
     await page.waitForTimeout(1000)
 
@@ -451,10 +516,13 @@ async function samplePerformance(browserConfig) {
     assert(environment.glError === 0, `gl.getError() = ${environment.glError}`)
     return {
       browser: browserConfig.name,
-      viewport: '1440x900',
+      viewport: `${viewport.width}x${viewport.height}`,
+      deviceScaleFactor,
       mode: 'headless',
       ...environment,
       high,
+      highGeometricFallback,
+      raymarchFpsRetention: Number(raymarchRetention.toFixed(3)),
       low,
       consoleErrors: errors,
     }
@@ -496,9 +564,11 @@ async function main() {
   const results = {
     generatedAt: new Date().toISOString(),
     seed: 20261205,
-    viewport: '1440x900',
+    comparisonViewport: '1440x900',
+    performanceViewport: '1920x1080',
+    performanceDeviceScaleFactor: 2,
     note:
-      'Headless numbers are regression measurements on the detected GPU and may differ from an interactive session.',
+      'Comparison shots use 1440x900. Performance uses a 1920x1080 viewport with DPR2 and p99 frame-time sampling.',
     capture,
     performance,
   }

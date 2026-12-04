@@ -39,9 +39,10 @@ test('every quality preset has params and a complete feature combo', () => {
   }
 })
 
-test('low quality really disables the expensive features', () => {
+test('low quality uses geometric volumetric fallback and disables expensive post', () => {
   const low = RENDER_QUALITY_FEATURES.low
-  assert.equal(low.volumetric, false)
+  assert.equal(low.volumetric, true)
+  assert.equal(RENDER_QUALITY_PRESETS.low.volumetricSteps, 0)
   assert.equal(low.bloom, false)
   assert.equal(low.pbr, false)
   assert.equal(low.rain, false)

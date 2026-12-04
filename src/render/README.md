@@ -2,8 +2,9 @@
 
 负责人：黄勇杰
 
-第二周已将管线接入 `src/main.js`，主场景由后处理管线接管每帧渲染。
-`render-lab.html` 保留为独立可视化验收页。
+第三周已完成答辩级收口：体积光升级为屏幕空间光线步进，Gerstner 水面加入
+屏幕空间反射与深度岸边泡沫，主场景新增雨夜全景对比和 1920×1080 / DPR 2 性能采样。
+`render-lab.html` 继续作为独立可视化验收页。
 
 ## 管线顺序
 
@@ -11,8 +12,11 @@
 场景几何
   -> 月光平行光 / 灯笼聚光 / 火盆点光
   -> 阴影贴图
-  -> Gerstner 水面
-  -> 指数雾 / 地面雾层 / 灯笼体积光
+  -> 半分辨率不透明场景捕获（颜色 + 深度）
+  -> Gerstner 水面 + 屏幕空间反射 + 岸边深度泡沫
+  -> 指数雾 / 地面雾层
+  -> 低分辨率灯笼体积光光线步进
+  -> 全屏体积散射合成
   -> 相机局部雨丝 / 地面涟漪（可选）
   -> HalfFloat HDR RenderTarget
   -> Bloom
@@ -20,6 +24,8 @@
   -> ACES Filmic Tone Mapping
   -> sRGB 输出
 ```
+
+低画质自动关闭光线步进，回退为几何光锥 + 指数雾。
 
 ## 对外接口
 
@@ -61,8 +67,8 @@ pipeline.setFeature('shadow', false)
 | `config.js` | 高 / 中 / 低画质参数 |
 | `lighting.js` | 三类光源与灯笼动态阴影 |
 | `lighting-model.js` | PBR / Blinn-Phong 可逆切换 |
-| `volumetric.js` | 指数雾、地面雾层、灯笼体积光锥 |
-| `water-surface.js` | 四层 Gerstner 波、法线扰动、简化月光反射 |
+| `volumetric.js` | 指数雾、地面雾层、屏幕空间体积步进、低画质几何回退 |
+| `water-surface.js` | Gerstner 波、屏幕空间反射、深度岸边泡沫、雨环 |
 | `rain.js` | 相机局部雨丝、程序化地面涟漪 |
 | `post-processing.js` | HDR Bloom、暗角、ACES、sRGB 输出 |
 | `lab/main.js` | 独立渲染验收场景 |
@@ -89,4 +95,5 @@ npm run capture:main-render
 - `docs/render/screenshots/main-05-rain-comparison.png`
 - `docs/render/screenshots/main-render-results.json`
 
-第二周完整记录见 [黄勇杰-第二周交付.md](黄勇杰-第二周交付.md)。
+第二周完整记录见 [黄勇杰-第二周交付.md](../../docs/render/黄勇杰-第二周交付.md)。
+第三周完整记录见 [黄勇杰-第三周交付.md](../../docs/render/黄勇杰-第三周交付.md)。
