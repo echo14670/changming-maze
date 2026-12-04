@@ -14,6 +14,66 @@
     return shape;
   }
 
+  function makeGlowTexture(THREE) {
+    const size = 128;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const context = canvas.getContext('2d');
+    const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    gradient.addColorStop(0, 'rgba(255,255,255,1)');
+    gradient.addColorStop(0.28, 'rgba(255,236,196,0.82)');
+    gradient.addColorStop(0.62, 'rgba(255,196,110,0.28)');
+    gradient.addColorStop(1, 'rgba(255,180,92,0)');
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, size, size);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.needsUpdate = true;
+    return texture;
+  }
+
+  const BEAM_VERTEX_SHADER = `
+    uniform float uHeight;
+    varying float vAlong;
+    void main() {
+      vAlong = clamp((position.y + uHeight * 0.5) / uHeight, 0.0, 1.0);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `;
+
+  const BEAM_FRAGMENT_SHADER = `
+    uniform vec3 uColor;
+    uniform float uOpacity;
+    uniform float uFade;
+    varying float vAlong;
+    void main() {
+      // 远端渐隐，避免空心锥在远端露出生硬的圆形端面；
+      // 光锥加长到 220m，让远端落在视野/雾外，而不是在画面右侧收成一个球。
+      float fade = smoothstep(0.0, uFade, vAlong);
+      gl_FragColor = vec4(uColor, uOpacity * fade);
+    }
+  `;
+
+  function createBeamMaterial(THREE) {
+    const material = new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color(0xffd790) },
+        uOpacity: { value: 0 },
+        uHeight: { value: 220 },
+        uFade: { value: 0.24 },
+      },
+      vertexShader: BEAM_VERTEX_SHADER,
+      fragmentShader: BEAM_FRAGMENT_SHADER,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+    });
+    material.userData.fixedLightingModel = true;
+    return material;
+  }
+
   function createLighthouse(THREE, materials, options) {
     const settings = options || {};
     const group = new THREE.Group();
@@ -314,6 +374,7 @@
     beacon.scale.set(1, 1.08, 1);
 
     const haloMaterial = new THREE.SpriteMaterial({
+      map: makeGlowTexture(THREE),
       color: 0xffc56e,
       transparent: true,
       opacity: 0.55,
@@ -332,24 +393,32 @@
     beaconLight.userData.owner = 'C';
     group.add(beaconLight);
 
-    const beamMaterial = new THREE.MeshBasicMaterial({
-      color: 0xffd790,
-      transparent: true,
-      opacity: 0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      toneMapped: false
-    });
-    const beamGeometry = new THREE.ConeGeometry(12, 100, 24, 1, true);
+    const beamMaterial = createBeamMaterial(THREE);
+    beamMaterial.uniforms.uFade.value = 0.42;
+    const beamGeometry = new THREE.ConeGeometry(26.4, 220, 24, 1, true);
     const beam = new THREE.Mesh(beamGeometry, beamMaterial);
     beam.name = 'LighthouseBeam';
     beam.rotation.z = Math.PI / 2;
-    beam.position.set(50, galleryY + 1.72, 0);
+    beam.position.set(110, galleryY + 1.72, 0);
     beam.visible = false;
     beam.userData.noMerge = true;
     halo.userData.noMerge = true;
     beacon.userData.noMerge = true;
+
+    // 光锥根部补一段短粗锥，把“细到看不见”的锥尖和灯塔灯室接实，
+    // 否则远看光锥会像悬空、与塔顶有缝。
+    const beamRootMaterial = createBeamMaterial(THREE);
+    beamRootMaterial.uniforms.uHeight.value = 8;
+    const beamRoot = new THREE.Mesh(
+      new THREE.ConeGeometry(1.9, 8, 24, 1, true),
+      beamRootMaterial
+    );
+    beamRoot.name = 'LighthouseBeamRoot';
+    beamRoot.rotation.z = Math.PI / 2;
+    beamRoot.position.set(4, galleryY + 1.72, 0);
+    beamRoot.visible = false;
+    beamRoot.userData.noMerge = true;
+    group.add(beamRoot);
     doorRoot.traverse(function (child) {
       child.userData.noMerge = true;
     });
@@ -440,10 +509,13 @@
           Math.min(0.92, 0.18 + beaconIntensity * 0.65) * pulse;
         halo.scale.setScalar(4.3 + beaconIntensity * 3.2);
         beam.visible = beaconIntensity > 0.35;
-        beamMaterial.opacity = Math.max(
+        beamRoot.visible = beam.visible;
+        const beamOpacity = Math.max(
           0,
           Math.min(0.2, (beaconIntensity - 0.3) * 0.21)
         );
+        beamMaterial.uniforms.uOpacity.value = beamOpacity;
+        beamRootMaterial.uniforms.uOpacity.value = beamOpacity;
         beam.rotation.y = time * 0.035;
         doorLamp.intensity = 0.9 + Math.sin(time * 3.7) * 0.08;
         windowMaterial.emissiveIntensity =

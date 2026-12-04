@@ -3,9 +3,9 @@
     "name": "Chrome",
     "passed": true,
     "diagnostics": {
-      "fps": 133.3,
-      "drawCalls": 133,
-      "triangles": 182553,
+      "fps": 87.5,
+      "drawCalls": 135,
+      "triangles": 182555,
       "quality": "high",
       "pixelRatio": 1,
       "renderMode": "pipeline",
@@ -58,12 +58,12 @@
       "type": "SpotLight",
       "visible": true,
       "castShadow": true,
-      "intensity": 41.99288160301889
+      "intensity": 41.684340195855725
     },
     "worldBatchStats": {
-      "meshCount": 37,
+      "meshCount": 38,
       "instancedMeshCount": 10,
-      "estimatedTriangles": 73063,
+      "estimatedTriangles": 73087,
       "mergedStaticDrawCalls": 199,
       "staticBatchInputMeshes": 219,
       "staticBatchOutputMeshes": 20,
@@ -102,9 +102,9 @@
       "renderer": "headless swiftshader",
       "high": {
         "quality": "high",
-        "fps": 165,
-        "drawCalls": 112,
-        "triangles": 179789,
+        "fps": 165.1,
+        "drawCalls": 120,
+        "triangles": 180599,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -118,9 +118,9 @@
       },
       "low": {
         "quality": "low",
-        "fps": 165,
-        "drawCalls": 86,
-        "triangles": 102387,
+        "fps": 165.1,
+        "drawCalls": 87,
+        "triangles": 101921,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -139,9 +139,9 @@
     "name": "Edge",
     "passed": true,
     "diagnostics": {
-      "fps": 25.9,
-      "drawCalls": 133,
-      "triangles": 182553,
+      "fps": 157.1,
+      "drawCalls": 135,
+      "triangles": 182555,
       "quality": "high",
       "pixelRatio": 1,
       "renderMode": "pipeline",
@@ -194,12 +194,12 @@
       "type": "SpotLight",
       "visible": true,
       "castShadow": true,
-      "intensity": 41.51764573714419
+      "intensity": 41.97229741870833
     },
     "worldBatchStats": {
-      "meshCount": 37,
+      "meshCount": 38,
       "instancedMeshCount": 10,
-      "estimatedTriangles": 73063,
+      "estimatedTriangles": 73087,
       "mergedStaticDrawCalls": 199,
       "staticBatchInputMeshes": 219,
       "staticBatchOutputMeshes": 20,
@@ -238,9 +238,9 @@
       "renderer": "headless swiftshader",
       "high": {
         "quality": "high",
-        "fps": 18.3,
-        "drawCalls": 129,
-        "triangles": 181857,
+        "fps": 165.1,
+        "drawCalls": 104,
+        "triangles": 178167,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -254,9 +254,9 @@
       },
       "low": {
         "quality": "low",
-        "fps": 74.7,
-        "drawCalls": 81,
-        "triangles": 94207,
+        "fps": 165.1,
+        "drawCalls": 89,
+        "triangles": 104349,
         "features": {
           "shadow": true,
           "lantern": true,

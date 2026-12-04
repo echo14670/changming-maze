@@ -75,8 +75,9 @@ const SCREEN_SPACE_FRAGMENT_SHADER = `
       return;
     }
 
-    // 交错梯度噪声：比每像素白噪声更平滑，低分辨率上采样后不呈现“雪花”。
-    float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy + uTime * 0.37, vec2(0.06711056, 0.00583715))));
+    // 交错梯度噪声只做轻微抖动；幅度过大在上采样后会变成规则噪点。
+    float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy + uTime * 0.37, vec2(0.06711056, 0.00583715))));
+    float dither = 0.5 + (ign - 0.5) * 0.42;
     vec3 scattering = vec3(0.0);
     float stepLength = rayLength / max(uSteps, 1.0);
 
@@ -97,6 +98,21 @@ const SCREEN_SPACE_FRAGMENT_SHADER = `
     }
 
     gl_FragColor = vec4(scattering * uIntensity * skyFactor, 1.0);
+  }
+`
+
+// 低分辨率体积纹理上采样前做一次可分离模糊，去掉步进抖动形成的规则噪点。
+const VOLUME_BLUR_FRAGMENT_SHADER = `
+  uniform sampler2D tDiffuse;
+  uniform vec2 uDirection;
+  varying vec2 vUv;
+  void main() {
+    vec4 sum = texture2D(tDiffuse, vUv) * 0.227027;
+    sum += texture2D(tDiffuse, vUv + uDirection * 1.384615) * 0.316216;
+    sum += texture2D(tDiffuse, vUv - uDirection * 1.384615) * 0.316216;
+    sum += texture2D(tDiffuse, vUv + uDirection * 3.230769) * 0.070270;
+    sum += texture2D(tDiffuse, vUv - uDirection * 3.230769) * 0.070270;
+    gl_FragColor = sum;
   }
 `
 
@@ -132,6 +148,23 @@ class ScreenSpaceVolumetricPass extends Pass {
       depthBuffer: false,
     })
     this.target.texture.colorSpace = THREE.LinearSRGBColorSpace
+    this.blurTarget = new THREE.WebGLRenderTarget(1, 1, {
+      type: THREE.HalfFloatType,
+      format: THREE.RGBAFormat,
+      depthBuffer: false,
+    })
+    this.blurTarget.texture.colorSpace = THREE.LinearSRGBColorSpace
+    this.blurMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: null },
+        uDirection: { value: new THREE.Vector2(0, 0) },
+      },
+      vertexShader: SCREEN_SPACE_VERTEX_SHADER,
+      fragmentShader: VOLUME_BLUR_FRAGMENT_SHADER,
+      depthTest: false,
+      depthWrite: false,
+    })
+    this.blurQuad = new FullScreenQuad(this.blurMaterial)
 
     this.material = new THREE.ShaderMaterial({
       uniforms: {
@@ -189,7 +222,9 @@ class ScreenSpaceVolumetricPass extends Pass {
     const targetWidth = Math.max(1, Math.floor(width * scale))
     const targetHeight = Math.max(1, Math.floor(height * scale))
     this.target.setSize(targetWidth, targetHeight)
+    this.blurTarget.setSize(targetWidth, targetHeight)
     this.material.uniforms.uResolution.value.set(targetWidth, targetHeight)
+    this.blurRadius = 1 / Math.max(1, targetWidth)
   }
 
   render(renderer, writeBuffer, readBuffer) {
@@ -197,10 +232,26 @@ class ScreenSpaceVolumetricPass extends Pass {
     renderer.setRenderTarget(this.target)
     renderer.clear()
     this.quad.render(renderer)
+
+    // 水平 + 垂直两次 5-tap 模糊，消除低分辨率抖动噪点。
+    this.blurMaterial.uniforms.tDiffuse.value = this.target.texture
+    this.blurMaterial.uniforms.uDirection.value.set(this.blurRadius || 0.002, 0)
+    renderer.setRenderTarget(this.blurTarget)
+    renderer.clear()
+    this.blurQuad.render(renderer)
+
+    this.blurMaterial.uniforms.tDiffuse.value = this.blurTarget.texture
+    this.blurMaterial.uniforms.uDirection.value.set(0, this.blurRadius || 0.002)
+    renderer.setRenderTarget(this.target)
+    renderer.clear()
+    this.blurQuad.render(renderer)
   }
 
   dispose() {
     this.target.dispose()
+    this.blurTarget.dispose()
+    this.blurMaterial.dispose()
+    this.blurQuad.dispose()
     this.material.dispose()
     this.quad.dispose()
   }

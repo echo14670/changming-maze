@@ -85,11 +85,11 @@
     },
     "E2 雨声绑定 rain 特性": {
       "ok": true,
-      "detail": "{\"enabled\":true,\"gain\":0.04085216298699379,\"feature\":true}"
+      "detail": "{\"enabled\":true,\"gain\":0.04072309657931328,\"feature\":true}"
     },
     "E2 关闭 rain 后雨声静音": {
       "ok": true,
-      "detail": "{\"enabled\":false,\"gain\":0.005312491208314896}"
+      "detail": "{\"enabled\":false,\"gain\":0.00522615248337388}"
     },
     "E2 脚步声随位移触发": {
       "ok": true,
@@ -105,7 +105,7 @@
     },
     "D1 字幕随时间轴出现": {
       "ok": true,
-      "detail": "{\"progress\":0.095,\"lines\":1,\"text\":\"三枚火种归位，长明之门重新亮起。\",\"total\":4}"
+      "detail": "{\"progress\":0.096,\"lines\":1,\"text\":\"三枚火种归位，长明之门重新亮起。\",\"total\":4}"
     },
     "D1 完成屏标题/名单/本轮数据": {
       "ok": true,
