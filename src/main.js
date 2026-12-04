@@ -207,6 +207,14 @@ try {
   window.changming.audio = audioManager
   window.changming.pipeline = pipeline
 
+  // 试玩/验收：?preview=ending&quality=low|medium|high
+  // 跳过收集与开门直接播放结局镜头，方便逐档对比；不写控制台也能用。
+  if (params.get('preview') === 'ending') {
+    window.setTimeout(() => {
+      diagnostics.previewEnding({ quality: state.quality })
+    }, 80)
+  }
+
   renderer.setRenderCallback((dt) => pipeline.render(dt))
   renderer.onQualityChange((quality) => {
     pipeline.setQuality(quality)

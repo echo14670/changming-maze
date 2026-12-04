@@ -88,7 +88,8 @@ npm run package:release      # 生成 release/changming-maze-v1.0.0.zip
 当前已接入：迷宫世界、第一人称移动、火种拾取与 HUD、标题界面、`R` 检查点、小地图、
 渲染管线（三光源 / 阴影 / 屏幕空间体积光 / Gerstner + SSR 水面 / 雨与涟漪 / Bloom /
 PBR↔Blinn 特性开关）、结局镜头与字幕 / 名单、程序化环境音与音量记忆。
-调试参数：`index.html?quality=low&water=1&rain=1&bloom=0&ending=0`。
+调试参数：`index.html?quality=low&water=1&rain=1&bloom=0&ending=0`；
+预览结局镜头：`index.html?preview=ending&quality=low`（可把 quality 换成 high/medium 逐档对比，播放中按 L 实时切档）。
 第三周答辩材料见 [答辩 PPT](docs/第三周答辩PPT.pptx) 与 [v1.0.0 发布说明](docs/发布说明-v1.0.0.md)。
 
 ## 操作
