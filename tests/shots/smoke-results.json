@@ -3,7 +3,7 @@
     "name": "Chrome",
     "passed": true,
     "diagnostics": {
-      "fps": 151.1,
+      "fps": 127.3,
       "drawCalls": 135,
       "triangles": 182555,
       "quality": "high",
@@ -58,7 +58,7 @@
       "type": "SpotLight",
       "visible": true,
       "castShadow": true,
-      "intensity": 41.99986428315039
+      "intensity": 41.32186040424778
     },
     "worldBatchStats": {
       "meshCount": 37,
@@ -102,9 +102,9 @@
       "renderer": "headless swiftshader",
       "high": {
         "quality": "high",
-        "fps": 165.1,
-        "drawCalls": 105,
-        "triangles": 178183,
+        "fps": 165,
+        "drawCalls": 120,
+        "triangles": 180599,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -118,9 +118,9 @@
       },
       "low": {
         "quality": "low",
-        "fps": 165,
-        "drawCalls": 88,
-        "triangles": 104265,
+        "fps": 165.1,
+        "drawCalls": 86,
+        "triangles": 101897,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -139,7 +139,7 @@
     "name": "Edge",
     "passed": true,
     "diagnostics": {
-      "fps": 153.1,
+      "fps": 139.2,
       "drawCalls": 135,
       "triangles": 182555,
       "quality": "high",
@@ -194,7 +194,7 @@
       "type": "SpotLight",
       "visible": true,
       "castShadow": true,
-      "intensity": 41.92492314580472
+      "intensity": 41.60675513404951
     },
     "worldBatchStats": {
       "meshCount": 37,
@@ -239,8 +239,8 @@
       "high": {
         "quality": "high",
         "fps": 165,
-        "drawCalls": 108,
-        "triangles": 178767,
+        "drawCalls": 103,
+        "triangles": 178143,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -254,9 +254,9 @@
       },
       "low": {
         "quality": "low",
-        "fps": 165,
-        "drawCalls": 87,
-        "triangles": 102365,
+        "fps": 128.6,
+        "drawCalls": 75,
+        "triangles": 104071,
         "features": {
           "shadow": true,
           "lantern": true,

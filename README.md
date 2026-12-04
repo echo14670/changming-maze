@@ -90,7 +90,7 @@ npm run package:release      # 生成 release/changming-maze-v1.0.0.zip
 PBR↔Blinn 特性开关）、结局镜头与字幕 / 名单、程序化环境音与音量记忆。
 调试参数：`index.html?quality=low&water=1&rain=1&bloom=0&ending=0`；
 预览结局镜头：`index.html?preview=ending&quality=low`（可把 quality 换成 high/medium 逐档对比，播放中按 L 实时切档）。
-第三周答辩材料见 [答辩 PPT](docs/答辩PPT-v1.0.1.pptx) 与 [v1.0.1 发布说明](docs/发布说明-v1.0.1.md)；第三周周报与提交包本期暂不提交。
+第三周答辩材料见 [答辩 PPT](docs/答辩PPT-v1.0.1.pptx) 与 [v1.0.3 发布说明](docs/发布说明-v1.0.3.md)；第三周周报与提交包本期暂不提交。
 
 ## 操作
 
@@ -135,6 +135,7 @@ PBR↔Blinn 特性开关）、结局镜头与字幕 / 名单、程序化环境�
 - [v1.0.0 发布说明](docs/发布说明-v1.0.0.md)
 - [v1.0.1 发布说明](docs/发布说明-v1.0.1.md)
 - [v1.0.2 发布说明](docs/发布说明-v1.0.2.md)
+- [v1.0.3 发布说明（答辩最终版）](docs/发布说明-v1.0.3.md)
 - [接口文档](docs/接口文档.md)
 - [提交与协作说明](docs/提交与协作说明.md)
 - [开源模型渲染方案](docs/开源模型渲染方案.md)
@@ -146,3 +147,4 @@ PBR↔Blinn 特性开关）、结局镜头与字幕 / 名单、程序化环境�
 ## License
 
 课程作业项目，暂未选择开源许可证；如需复用代码，请先联系作者。
+
