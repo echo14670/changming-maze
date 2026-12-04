@@ -3,7 +3,7 @@
     "name": "Chrome",
     "passed": true,
     "diagnostics": {
-      "fps": 87.5,
+      "fps": 131.1,
       "drawCalls": 135,
       "triangles": 182555,
       "quality": "high",
@@ -58,12 +58,12 @@
       "type": "SpotLight",
       "visible": true,
       "castShadow": true,
-      "intensity": 41.684340195855725
+      "intensity": 41.42544443541172
     },
     "worldBatchStats": {
-      "meshCount": 38,
+      "meshCount": 37,
       "instancedMeshCount": 10,
-      "estimatedTriangles": 73087,
+      "estimatedTriangles": 73063,
       "mergedStaticDrawCalls": 199,
       "staticBatchInputMeshes": 219,
       "staticBatchOutputMeshes": 20,
@@ -102,9 +102,9 @@
       "renderer": "headless swiftshader",
       "high": {
         "quality": "high",
-        "fps": 165.1,
-        "drawCalls": 120,
-        "triangles": 180599,
+        "fps": 165,
+        "drawCalls": 118,
+        "triangles": 180303,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -118,9 +118,9 @@
       },
       "low": {
         "quality": "low",
-        "fps": 165.1,
+        "fps": 165,
         "drawCalls": 87,
-        "triangles": 101921,
+        "triangles": 102365,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -139,7 +139,7 @@
     "name": "Edge",
     "passed": true,
     "diagnostics": {
-      "fps": 157.1,
+      "fps": 155.1,
       "drawCalls": 135,
       "triangles": 182555,
       "quality": "high",
@@ -194,12 +194,12 @@
       "type": "SpotLight",
       "visible": true,
       "castShadow": true,
-      "intensity": 41.97229741870833
+      "intensity": 41.92556904232509
     },
     "worldBatchStats": {
-      "meshCount": 38,
+      "meshCount": 37,
       "instancedMeshCount": 10,
-      "estimatedTriangles": 73087,
+      "estimatedTriangles": 73063,
       "mergedStaticDrawCalls": 199,
       "staticBatchInputMeshes": 219,
       "staticBatchOutputMeshes": 20,
@@ -238,9 +238,9 @@
       "renderer": "headless swiftshader",
       "high": {
         "quality": "high",
-        "fps": 165.1,
-        "drawCalls": 104,
-        "triangles": 178167,
+        "fps": 165,
+        "drawCalls": 118,
+        "triangles": 180303,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -254,9 +254,9 @@
       },
       "low": {
         "quality": "low",
-        "fps": 165.1,
-        "drawCalls": 89,
-        "triangles": 104349,
+        "fps": 165,
+        "drawCalls": 87,
+        "triangles": 102365,
         "features": {
           "shadow": true,
           "lantern": true,

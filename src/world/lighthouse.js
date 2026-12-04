@@ -393,36 +393,32 @@
     beaconLight.userData.owner = 'C';
     group.add(beaconLight);
 
+    // 单一光锥，锥尖直接落在灯室（beacon）上；用 pivot 绕灯室旋转，
+    // 保证任何角度/任何时间光锥都和灯塔相连。
+    const beamPivot = new THREE.Group();
+    beamPivot.name = 'LighthouseBeamPivot';
+    beamPivot.position.copy(beacon.position);
+
     const beamMaterial = createBeamMaterial(THREE);
-    beamMaterial.uniforms.uFade.value = 0.42;
-    const beamGeometry = new THREE.ConeGeometry(26.4, 220, 24, 1, true);
-    const beam = new THREE.Mesh(beamGeometry, beamMaterial);
+    beamMaterial.uniforms.uHeight.value = 110;
+    beamMaterial.uniforms.uFade.value = 0.45;
+    const beam = new THREE.Mesh(
+      new THREE.ConeGeometry(15, 110, 24, 1, true),
+      beamMaterial
+    );
     beam.name = 'LighthouseBeam';
     beam.rotation.z = Math.PI / 2;
-    beam.position.set(110, galleryY + 1.72, 0);
+    // 几何中心在 55m 处，锥尖正好落在 pivot 原点（灯室）。
+    beam.position.x = 55;
     beam.visible = false;
     beam.userData.noMerge = true;
+    beamPivot.add(beam);
+    group.add(beamPivot);
     halo.userData.noMerge = true;
     beacon.userData.noMerge = true;
-
-    // 光锥根部补一段短粗锥，把“细到看不见”的锥尖和灯塔灯室接实，
-    // 否则远看光锥会像悬空、与塔顶有缝。
-    const beamRootMaterial = createBeamMaterial(THREE);
-    beamRootMaterial.uniforms.uHeight.value = 8;
-    const beamRoot = new THREE.Mesh(
-      new THREE.ConeGeometry(1.9, 8, 24, 1, true),
-      beamRootMaterial
-    );
-    beamRoot.name = 'LighthouseBeamRoot';
-    beamRoot.rotation.z = Math.PI / 2;
-    beamRoot.position.set(4, galleryY + 1.72, 0);
-    beamRoot.visible = false;
-    beamRoot.userData.noMerge = true;
-    group.add(beamRoot);
     doorRoot.traverse(function (child) {
       child.userData.noMerge = true;
     });
-    group.add(beam);
 
     const doorLamp = new THREE.PointLight(0xff974d, 1.1, 12, 2);
     doorLamp.position.set(0, baseY + 3.9, 4.1);
@@ -509,14 +505,13 @@
           Math.min(0.92, 0.18 + beaconIntensity * 0.65) * pulse;
         halo.scale.setScalar(4.3 + beaconIntensity * 3.2);
         beam.visible = beaconIntensity > 0.35;
-        beamRoot.visible = beam.visible;
         const beamOpacity = Math.max(
           0,
           Math.min(0.2, (beaconIntensity - 0.3) * 0.21)
         );
         beamMaterial.uniforms.uOpacity.value = beamOpacity;
-        beamRootMaterial.uniforms.uOpacity.value = beamOpacity;
-        beam.rotation.y = time * 0.035;
+        // 绕灯室缓慢扫动，锥尖始终钉在灯塔上。
+        beamPivot.rotation.y = time * 0.035;
         doorLamp.intensity = 0.9 + Math.sin(time * 3.7) * 0.08;
         windowMaterial.emissiveIntensity =
           0.18 +
