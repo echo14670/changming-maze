@@ -152,7 +152,7 @@ export function createDiagnostics(options) {
   }
 
   const api = {
-    version: '0.1.0',
+    version: '1.0.1',
     getState: snapshotState,
     getDiagnostics,
     getPipelineDiagnostics,
@@ -170,3 +170,4 @@ export function createDiagnostics(options) {
   window.changming = api
   return api
 }
+

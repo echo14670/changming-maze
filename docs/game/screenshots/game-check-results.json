@@ -85,11 +85,11 @@
     },
     "E2 雨声绑定 rain 特性": {
       "ok": true,
-      "detail": "{\"enabled\":true,\"gain\":0.04072309657931328,\"feature\":true}"
+      "detail": "{\"enabled\":true,\"gain\":0.040805451571941376,\"feature\":true}"
     },
     "E2 关闭 rain 后雨声静音": {
       "ok": true,
-      "detail": "{\"enabled\":false,\"gain\":0.00522615248337388}"
+      "detail": "{\"enabled\":false,\"gain\":0.0053064641542732716}"
     },
     "E2 脚步声随位移触发": {
       "ok": true,
@@ -109,7 +109,7 @@
     },
     "D1 完成屏标题/名单/本轮数据": {
       "ok": true,
-      "detail": "{\"title\":\"长明\",\"credits\":5,\"run\":\"火种 3 / 3 · 用时 00:11 · 画质 高\",\"restart\":\"重新开始\",\"subtitlesHidden\":true,\"bodyPhase\":\"ended\"}"
+      "detail": "{\"title\":\"长明\",\"credits\":5,\"run\":\"火种 3 / 3 · 用时 00:10 · 画质 高\",\"restart\":\"重新开始\",\"subtitlesHidden\":true,\"bodyPhase\":\"ended\"}"
     },
     "控制台零 error": {
       "ok": true,

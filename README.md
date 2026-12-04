@@ -90,7 +90,7 @@ npm run package:release      # 生成 release/changming-maze-v1.0.0.zip
 PBR↔Blinn 特性开关）、结局镜头与字幕 / 名单、程序化环境音与音量记忆。
 调试参数：`index.html?quality=low&water=1&rain=1&bloom=0&ending=0`；
 预览结局镜头：`index.html?preview=ending&quality=low`（可把 quality 换成 high/medium 逐档对比，播放中按 L 实时切档）。
-第三周答辩材料见 [答辩 PPT](docs/第三周答辩PPT.pptx) 与 [v1.0.0 发布说明](docs/发布说明-v1.0.0.md)。
+第三周答辩材料见 [v1.0.1 发布说明](docs/发布说明-v1.0.1.md) 与 [第三周周报](docs/第三周周报.docx)（答辩 PPT 本期不做）。
 
 ## 操作
 
@@ -125,9 +125,10 @@ PBR↔Blinn 特性开关）、结局镜头与字幕 / 名单、程序化环境�
 - [林子涵第三周交付（集成 / 性能 / 发布）](docs/game/林子涵-第三周交付.md)
 - [吴嘉晔第三周交付（材质 / 音频 / 测试）](docs/audio/吴嘉晔-第三周交付.md)
 - [四区域截图](docs/world/screenshots/)
-- [第三周答辩 PPT](docs/第三周答辩PPT.pptx)
+- [第三周周报](docs/第三周周报.docx)
 - [v0.5.0 发布说明](docs/发布说明-v0.5.0.md)
 - [v1.0.0 发布说明](docs/发布说明-v1.0.0.md)
+- [v1.0.1 发布说明](docs/发布说明-v1.0.1.md)
 - [接口文档](docs/接口文档.md)
 - [提交与协作说明](docs/提交与协作说明.md)
 - [开源模型渲染方案](docs/开源模型渲染方案.md)

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T04:43:17.227Z",
+  "generatedAt": "2026-12-04T14:04:56.998Z",
   "seed": 20261205,
   "comparisonViewport": "1440x900",
   "performanceViewport": "1920x1080",
@@ -11,31 +11,31 @@
       {
         "id": "main-01-shadow-comparison",
         "feature": "shadow",
-        "averagePixelDifference": 5.703,
+        "averagePixelDifference": 5.67,
         "output": "docs/render/screenshots/main-01-shadow-comparison.png"
       },
       {
         "id": "main-02-volumetric-fog-comparison",
         "feature": "volumetric",
-        "averagePixelDifference": 9.128,
+        "averagePixelDifference": 4.139,
         "output": "docs/render/screenshots/main-02-volumetric-fog-comparison.png"
       },
       {
         "id": "main-03-water-comparison",
         "feature": "water",
-        "averagePixelDifference": 8.654,
+        "averagePixelDifference": 11.284,
         "output": "docs/render/screenshots/main-03-water-comparison.png"
       },
       {
         "id": "main-04-post-processing-comparison",
         "feature": "bloom",
-        "averagePixelDifference": 6.169,
+        "averagePixelDifference": 6.433,
         "output": "docs/render/screenshots/main-04-post-processing-comparison.png"
       },
       {
         "id": "main-05-rain-comparison",
         "feature": "rain",
-        "averagePixelDifference": 7.251,
+        "averagePixelDifference": 7.125,
         "output": "docs/render/screenshots/main-05-rain-comparison.png"
       }
     ],
@@ -48,24 +48,24 @@
       "deviceScaleFactor": 2,
       "mode": "headless",
       "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
-      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028E0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
       "glError": 0,
       "high": {
         "label": "high",
         "quality": "high",
         "frames": 300,
-        "fps": 55.4,
+        "fps": 52.6,
         "frameTimeMs": {
-          "average": 18.06,
-          "p50": 16.7,
-          "p95": 36.7,
-          "p99": 36.9
+          "average": 19,
+          "p50": 18.2,
+          "p95": 36.5,
+          "p99": 42.4
         },
         "drawCalls": {
-          "average": 132,
-          "max": 132
+          "average": 134,
+          "max": 134
         },
-        "triangles": 182265,
+        "triangles": 182267,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -88,12 +88,12 @@
         "label": "high-geometric-fallback",
         "quality": "high",
         "frames": 300,
-        "fps": 56.5,
+        "fps": 54.4,
         "frameTimeMs": {
-          "average": 17.69,
-          "p50": 16.7,
-          "p95": 36.6,
-          "p99": 36.8
+          "average": 18.39,
+          "p50": 18.1,
+          "p95": 36.4,
+          "p99": 36.5
         },
         "drawCalls": {
           "average": 131,
@@ -118,23 +118,23 @@
           "height": 2160
         }
       },
-      "raymarchFpsRetention": 0.981,
+      "raymarchFpsRetention": 0.967,
       "low": {
         "label": "low",
         "quality": "low",
-        "frames": 1501,
-        "fps": 300.1,
+        "frames": 826,
+        "fps": 165.1,
         "frameTimeMs": {
-          "average": 3.33,
-          "p50": 3.3,
-          "p95": 3.5,
-          "p99": 3.5
+          "average": 6.06,
+          "p50": 6.1,
+          "p95": 6.2,
+          "p99": 6.3
         },
         "drawCalls": {
-          "average": 81,
-          "max": 81
+          "average": 84,
+          "max": 84
         },
-        "triangles": 106107,
+        "triangles": 105283,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -145,7 +145,7 @@
           "pbr": false,
           "ssao": false
         },
-        "volumetricMode": "geometric-fallback",
+        "volumetricMode": "screen-space-raymarch",
         "waterReflectionMode": "screen-space-raymarch",
         "pixelRatio": 1,
         "size": {
@@ -161,24 +161,24 @@
       "deviceScaleFactor": 2,
       "mode": "headless",
       "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
-      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028E0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
       "glError": 0,
       "high": {
         "label": "high",
         "quality": "high",
         "frames": 300,
-        "fps": 54.1,
+        "fps": 52.9,
         "frameTimeMs": {
-          "average": 18.47,
-          "p50": 16.7,
-          "p95": 36.7,
-          "p99": 39.3
+          "average": 18.9,
+          "p50": 18.2,
+          "p95": 36.4,
+          "p99": 42.3
         },
         "drawCalls": {
-          "average": 132,
-          "max": 132
+          "average": 134,
+          "max": 134
         },
-        "triangles": 182265,
+        "triangles": 182267,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -201,12 +201,12 @@
         "label": "high-geometric-fallback",
         "quality": "high",
         "frames": 300,
-        "fps": 55.2,
+        "fps": 54.8,
         "frameTimeMs": {
-          "average": 18.12,
-          "p50": 16.7,
-          "p95": 36.6,
-          "p99": 36.8
+          "average": 18.26,
+          "p50": 18.1,
+          "p95": 36.4,
+          "p99": 36.5
         },
         "drawCalls": {
           "average": 131,
@@ -231,23 +231,23 @@
           "height": 2160
         }
       },
-      "raymarchFpsRetention": 0.98,
+      "raymarchFpsRetention": 0.965,
       "low": {
         "label": "low",
         "quality": "low",
-        "frames": 1501,
-        "fps": 300.1,
+        "frames": 826,
+        "fps": 165.1,
         "frameTimeMs": {
-          "average": 3.33,
-          "p50": 3.3,
-          "p95": 3.5,
-          "p99": 3.5
+          "average": 6.06,
+          "p50": 6.1,
+          "p95": 6.2,
+          "p99": 6.4
         },
         "drawCalls": {
-          "average": 81,
-          "max": 81
+          "average": 84,
+          "max": 84
         },
-        "triangles": 106107,
+        "triangles": 105283,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -258,7 +258,7 @@
           "pbr": false,
           "ssao": false
         },
-        "volumetricMode": "geometric-fallback",
+        "volumetricMode": "screen-space-raymarch",
         "waterReflectionMode": "screen-space-raymarch",
         "pixelRatio": 1,
         "size": {

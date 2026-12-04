@@ -3,7 +3,7 @@
     "name": "Chrome",
     "passed": true,
     "diagnostics": {
-      "fps": 131.1,
+      "fps": 151.1,
       "drawCalls": 135,
       "triangles": 182555,
       "quality": "high",
@@ -58,7 +58,7 @@
       "type": "SpotLight",
       "visible": true,
       "castShadow": true,
-      "intensity": 41.42544443541172
+      "intensity": 41.99986428315039
     },
     "worldBatchStats": {
       "meshCount": 37,
@@ -102,9 +102,9 @@
       "renderer": "headless swiftshader",
       "high": {
         "quality": "high",
-        "fps": 165,
-        "drawCalls": 118,
-        "triangles": 180303,
+        "fps": 165.1,
+        "drawCalls": 105,
+        "triangles": 178183,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -119,8 +119,8 @@
       "low": {
         "quality": "low",
         "fps": 165,
-        "drawCalls": 87,
-        "triangles": 102365,
+        "drawCalls": 88,
+        "triangles": 104265,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -139,7 +139,7 @@
     "name": "Edge",
     "passed": true,
     "diagnostics": {
-      "fps": 155.1,
+      "fps": 153.1,
       "drawCalls": 135,
       "triangles": 182555,
       "quality": "high",
@@ -194,7 +194,7 @@
       "type": "SpotLight",
       "visible": true,
       "castShadow": true,
-      "intensity": 41.92556904232509
+      "intensity": 41.92492314580472
     },
     "worldBatchStats": {
       "meshCount": 37,
@@ -239,8 +239,8 @@
       "high": {
         "quality": "high",
         "fps": 165,
-        "drawCalls": 118,
-        "triangles": 180303,
+        "drawCalls": 108,
+        "triangles": 178767,
         "features": {
           "shadow": true,
           "lantern": true,
