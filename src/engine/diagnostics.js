@@ -131,6 +131,26 @@ export function createDiagnostics(options) {
     return pipeline?.getDiagnostics?.() || null
   }
 
+  function previewEnding(options = {}) {
+    if (options.quality) setQuality(options.quality)
+    // 标题界面也能直接预览：先走一遍正常的 title → playing 启动流程。
+    if (state.phase === 'title') {
+      const title = window.__changming?.titleScreen
+      if (!title?.start) return false
+      title.start()
+    }
+    if (state.phase === 'ending') return true
+    if (ending?.isComplete?.()) {
+      console.warn('[changming] previewEnding：本轮结局已播完，重新加载页面后再试')
+      return false
+    }
+    if (state.collected < 3) giveSeeds(3)
+    state.gateUnlocked = true
+    if (world?.setDoorOpen) world.setDoorOpen(1)
+    if (world?.setBeaconIntensity) world.setBeaconIntensity(1, true)
+    return triggerEnding()
+  }
+
   const api = {
     version: '0.1.0',
     getState: snapshotState,
@@ -141,6 +161,7 @@ export function createDiagnostics(options) {
     giveSeeds,
     openGate,
     triggerEnding,
+    previewEnding,
     setQuality,
     setFeature,
     screenshotReady: () => document.body.dataset.ready === 'true',

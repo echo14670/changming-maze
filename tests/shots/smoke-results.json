@@ -3,7 +3,7 @@
     "name": "Chrome",
     "passed": true,
     "diagnostics": {
-      "fps": 150,
+      "fps": 133.3,
       "drawCalls": 133,
       "triangles": 182553,
       "quality": "high",
@@ -58,7 +58,7 @@
       "type": "SpotLight",
       "visible": true,
       "castShadow": true,
-      "intensity": 41.55522996265206
+      "intensity": 41.99288160301889
     },
     "worldBatchStats": {
       "meshCount": 37,
@@ -103,8 +103,8 @@
       "high": {
         "quality": "high",
         "fps": 165,
-        "drawCalls": 121,
-        "triangles": 180685,
+        "drawCalls": 112,
+        "triangles": 179789,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -119,8 +119,8 @@
       "low": {
         "quality": "low",
         "fps": 165,
-        "drawCalls": 81,
-        "triangles": 94207,
+        "drawCalls": 86,
+        "triangles": 102387,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -139,7 +139,7 @@
     "name": "Edge",
     "passed": true,
     "diagnostics": {
-      "fps": 141.3,
+      "fps": 25.9,
       "drawCalls": 133,
       "triangles": 182553,
       "quality": "high",
@@ -194,7 +194,7 @@
       "type": "SpotLight",
       "visible": true,
       "castShadow": true,
-      "intensity": 41.47372568702838
+      "intensity": 41.51764573714419
     },
     "worldBatchStats": {
       "meshCount": 37,
@@ -238,9 +238,9 @@
       "renderer": "headless swiftshader",
       "high": {
         "quality": "high",
-        "fps": 165,
-        "drawCalls": 121,
-        "triangles": 180685,
+        "fps": 18.3,
+        "drawCalls": 129,
+        "triangles": 181857,
         "features": {
           "shadow": true,
           "lantern": true,
@@ -254,9 +254,9 @@
       },
       "low": {
         "quality": "low",
-        "fps": 165,
-        "drawCalls": 82,
-        "triangles": 96559,
+        "fps": 74.7,
+        "drawCalls": 81,
+        "triangles": 94207,
         "features": {
           "shadow": true,
           "lantern": true,

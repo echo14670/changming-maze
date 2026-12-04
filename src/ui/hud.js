@@ -216,7 +216,9 @@ export function createHud(options) {
   const QUALITY_LABELS = { high: '高', medium: '中', low: '低' }
 
   function cycleQuality() {
-    if (!renderer?.setQuality || state.phase !== 'playing') return
+    if (!renderer?.setQuality) return
+    // playing 与 ending 都允许切画质：结局镜头期间可以直接对比高/中/低。
+    if (state.phase !== 'playing' && state.phase !== 'ending') return
     const current = QUALITY_ORDER.indexOf(state.quality)
     const next = QUALITY_ORDER[(current + 1) % QUALITY_ORDER.length]
     if (!renderer.setQuality(next)) return
@@ -227,7 +229,7 @@ export function createHud(options) {
 
   const onQualityKey = (event) => {
     if (event.code !== 'KeyL' || event.repeat) return
-    if (state.phase !== 'playing') return
+    if (state.phase !== 'playing' && state.phase !== 'ending') return
     event.preventDefault()
     cycleQuality()
   }
