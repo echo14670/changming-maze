@@ -240,7 +240,7 @@ try {
       if (moved > 0 && moved < 1.5) {
         stepAccumulator += moved
         const running = input.isDown('ShiftLeft') || input.isDown('ShiftRight')
-        const stride = running ? 0.85 : 0.62
+        const stride = running ? 1.05 : 0.72
         if (stepAccumulator >= stride) {
           stepAccumulator = 0
           audioManager.playStep()

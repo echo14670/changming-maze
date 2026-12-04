@@ -191,44 +191,55 @@ export class AudioManager {
     this.applyMix();
   }
 
-  // 2. 清脆扎实的脚步声
+  // 2. 石板路面上的脚步声：低频闷响 + 短促的钝噪声，去掉原先 1.5kHz 的刺耳“啪”。
   playStep() {
     if (!this.unlocked || this.isMuted) return;
     const ctx = this.ctx;
     const t = ctx.currentTime;
+    const volume = Math.max(0.05, this.masterVolume);
+    const pitch = 0.94 + Math.random() * 0.12;
 
-    // 扎实的低频
+    // 鞋底落石的闷响：短促下滑的低频，衰减快。
     const osc = ctx.createOscillator();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(120, t);
-    osc.frequency.exponentialRampToValueAtTime(40, t + 0.08);
-    
-    const gain = ctx.createGain();
-    const stepVolume = Math.max(0.05, this.masterVolume);
-    gain.gain.setValueAtTime(0.6 * stepVolume, t);
-    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.1);
+    osc.frequency.setValueAtTime(95 * pitch, t);
+    osc.frequency.exponentialRampToValueAtTime(48 * pitch, t + 0.09);
 
-    // 清脆的高频"啪"
-    const bufferSize = ctx.sampleRate * 0.05;
+    const thump = ctx.createGain();
+    thump.gain.setValueAtTime(0.42 * volume, t);
+    thump.gain.exponentialRampToValueAtTime(0.01, t + 0.14);
+    osc.connect(thump).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.15);
+
+    // 石面摩擦：带通噪声压到 500Hz 附近，只留“沙”的一声，不带高频尖啸。
+    const bufferSize = Math.floor(ctx.sampleRate * 0.06);
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-    
-    const snap = ctx.createBufferSource();
-    snap.buffer = buffer;
-    const snapFilter = ctx.createBiquadFilter();
-    snapFilter.type = 'highpass';
-    snapFilter.frequency.value = 1500;
-    
-    const snapGain = ctx.createGain();
-    snapGain.gain.setValueAtTime(0.4 * stepVolume, t);
-    snapGain.gain.exponentialRampToValueAtTime(0.01, t + 0.05);
-    
-    snap.connect(snapFilter).connect(snapGain).connect(ctx.destination);
-    snap.start(t);
+    for (let i = 0; i < bufferSize; i += 1) data[i] = Math.random() * 2 - 1;
+
+    const grain = ctx.createBufferSource();
+    grain.buffer = buffer;
+
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 520 * pitch;
+    band.Q.value = 0.7;
+
+    const soft = ctx.createBiquadFilter();
+    soft.type = 'lowpass';
+    soft.frequency.value = 1400;
+
+    const grainGain = ctx.createGain();
+    grainGain.gain.setValueAtTime(0.16 * volume, t);
+    grainGain.gain.exponentialRampToValueAtTime(0.01, t + 0.075);
+
+    grain.connect(band);
+    band.connect(soft);
+    soft.connect(grainGain);
+    grainGain.connect(ctx.destination);
+    grain.start(t);
+    grain.stop(t + 0.08);
   }
 
   playPickup() {

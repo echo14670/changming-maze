@@ -183,7 +183,12 @@ export function createFireSeeds(options) {
         seed.light.intensity = (1 - eased) * 6
         seed.halo.material.opacity = (1 - eased) * 0.9
         if (t >= 1) {
-          seed.group.visible = false
+          // 不隐藏 group：隐藏会把 seed 的 PointLight 从渲染列表里移除，
+          // 光源数量变化会触发全场景材质重新编译，表现为拾取瞬间明显卡顿。
+          // 缩到极小 + 灯光强度归零，既看不见又保持光源数量稳定。
+          seed.group.scale.setScalar(0.001)
+          seed.group.visible = true
+          seed.light.intensity = 0
           seed.collecting = -1
         }
         continue

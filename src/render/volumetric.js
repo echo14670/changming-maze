@@ -65,8 +65,9 @@ const SCREEN_SPACE_FRAGMENT_SHADER = `
     float sceneDepth = texture2D(tDepth, vUv).x;
     vec3 rayDirection = normalize(reconstructWorld(sceneDepth) - uCameraPosition);
     vec3 rayEnd = sceneDepth >= 0.99999
-      ? uCameraPosition + rayDirection * min(uLightRange, 34.0)
+      ? uCameraPosition + rayDirection * min(uLightRange, 22.0)
       : reconstructWorld(sceneDepth);
+    float skyFactor = sceneDepth >= 0.99999 ? 0.42 : 1.0;
     vec3 ray = rayEnd - uCameraPosition;
     float rayLength = length(ray);
     if (rayLength < 0.05) {
@@ -74,7 +75,8 @@ const SCREEN_SPACE_FRAGMENT_SHADER = `
       return;
     }
 
-    float dither = hash13(vec3(gl_FragCoord.xy, uTime * 7.0));
+    // 交错梯度噪声：比每像素白噪声更平滑，低分辨率上采样后不呈现“雪花”。
+    float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy + uTime * 0.37, vec2(0.06711056, 0.00583715))));
     vec3 scattering = vec3(0.0);
     float stepLength = rayLength / max(uSteps, 1.0);
 
@@ -85,16 +87,16 @@ const SCREEN_SPACE_FRAGMENT_SHADER = `
       vec3 lightVector = uLightPosition - samplePosition;
       float distanceToLight = length(lightVector);
       vec3 fromLight = lightVector / max(distanceToLight, 0.0001);
-      float cone = smoothstep(uConeCos * 0.76, uConeCos, dot(fromLight, uLightDirection));
+      float cone = smoothstep(uConeCos * 0.92, uConeCos, dot(fromLight, uLightDirection));
       float rangeFade = 1.0 - smoothstep(uLightRange * 0.58, uLightRange, distanceToLight);
       float nearFade = smoothstep(0.15, 1.3, distanceToLight);
       float mist = valueNoise(samplePosition * 1.75 + vec3(0.0, uTime * 0.16, uTime * 0.08));
-      mist = 0.42 + mist * 0.78;
-      float density = cone * rangeFade * nearFade * mist * 0.55;
+      mist = 0.55 + mist * 0.55;
+      float density = cone * rangeFade * nearFade * mist * 0.42;
       scattering += uColor * density * stepLength;
     }
 
-    gl_FragColor = vec4(scattering * uIntensity, 1.0);
+    gl_FragColor = vec4(scattering * uIntensity * skyFactor, 1.0);
   }
 `
 
@@ -447,7 +449,9 @@ export function createVolumetricFog(options) {
       forward,
       elapsed,
       lanternLight?.distance || 28,
-      Math.cos(lanternLight?.angle || Math.PI / 5.2),
+      // 第一人称灯笼在相机上：按锥体实际半角（约 20°）收紧，而不是用 SpotLight 的 35°，
+      // 否则抬眼看天时整块天空会被棕色雾填满。
+      Math.max(Math.cos(lanternLight?.angle || Math.PI / 5.2), 0.94),
     )
     mistLayers.forEach((layer, index) => {
       layer.material.uniforms.uTime.value = elapsed + index * 5.7

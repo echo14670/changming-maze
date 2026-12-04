@@ -372,8 +372,8 @@ async function main() {
     const lowQuality = await page.evaluate(() => window.renderLab.getDiagnostics())
     assert(lowQuality.quality === 'low', 'low quality preset did not apply')
     assert(
-      lowQuality.renderPipeline?.volumetricMode === 'geometric-fallback',
-      'low quality did not fall back to the geometric light cone',
+      lowQuality.renderPipeline?.volumetricMode === 'screen-space-raymarch',
+      'low quality did not use the cheap screen-space raymarch',
     )
 
     await setAllFeatures(page, true)

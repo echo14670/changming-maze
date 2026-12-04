@@ -39,10 +39,13 @@ test('every quality preset has params and a complete feature combo', () => {
   }
 })
 
-test('low quality uses geometric volumetric fallback and disables expensive post', () => {
+test('low quality uses a cheap raymarch and disables expensive post', () => {
   const low = RENDER_QUALITY_FEATURES.low
   assert.equal(low.volumetric, true)
-  assert.equal(RENDER_QUALITY_PRESETS.low.volumetricSteps, 0)
+  // v1.0.1：低画质也走低分辨率屏幕空间步进；几何光锥仅保留为强制回退，
+  // 因为第一人称空心锥在大仰角会投影成明显光圈。
+  assert.ok(RENDER_QUALITY_PRESETS.low.volumetricSteps > 0)
+  assert.ok(RENDER_QUALITY_PRESETS.low.volumetricSteps < RENDER_QUALITY_PRESETS.high.volumetricSteps)
   assert.equal(low.bloom, false)
   assert.equal(low.pbr, false)
   assert.equal(low.rain, false)
