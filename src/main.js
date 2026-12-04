@@ -112,8 +112,11 @@ try {
       if (name === 'water' && world.ocean?.mesh) {
         world.ocean.mesh.visible = !enabled
       }
+      // E2：雨声跟随 rain 特性开关，默认关闭时不占资源。
+      if (name === 'rain') audioManager.setRainEnabled(enabled)
     },
   })
+  audioManager.setRainEnabled(pipeline.getFeatures ? pipeline.getFeatures().rain : false)
 
   const playerLantern = {
     getLight: () => pipeline.lighting.lantern,
@@ -122,7 +125,7 @@ try {
     update() {},
   }
 
-  const hud = createHud({ state, events, renderer })
+  const hud = createHud({ state, events, renderer, audio: audioManager })
   const fireSeeds = createFireSeeds({
     scene: renderer.scene,
     world,
@@ -217,7 +220,50 @@ try {
 
   let elapsed = 0
   let activeRegion = ''
-  let stepAccumulator = 0 // 【脚步声计时器】
+  let stepAccumulator = 0
+  let lastFootPosition = null
+  let emberSampleTimer = 0
+
+  // E2：火盆近距声的距离采样点（含灯塔门口火盆），每 0.25s 更新一次。
+  const emberSources = (world.landmarks?.braziers || [])
+    .map((brazier) => brazier.group?.position)
+    .filter(Boolean)
+    .concat([world.lighthouseDoor?.position || null])
+    .filter(Boolean)
+
+  function updateAmbientAudio(dt) {
+    const position = cameraRig.getPosition()
+
+    // 脚步：按实际位移触发，走 / 跑不同步幅。
+    if (lastFootPosition) {
+      const moved = Math.hypot(position.x - lastFootPosition.x, position.z - lastFootPosition.z)
+      if (moved > 0 && moved < 1.5) {
+        stepAccumulator += moved
+        const running = input.isDown('ShiftLeft') || input.isDown('ShiftRight')
+        const stride = running ? 0.85 : 0.62
+        if (stepAccumulator >= stride) {
+          stepAccumulator = 0
+          audioManager.playStep()
+        }
+      } else if (moved >= 1.5) {
+        stepAccumulator = 0
+      }
+    }
+    lastFootPosition = { x: position.x, z: position.z }
+
+    // 火盆：取最近一盏的距离，平滑控制近距火声。
+    emberSampleTimer += dt
+    if (emberSampleTimer >= 0.15) {
+      emberSampleTimer = 0
+      let nearest = Infinity
+      for (const source of emberSources) {
+        const dx = position.x - source.x
+        const dz = position.z - source.z
+        nearest = Math.min(nearest, Math.hypot(dx, dz))
+      }
+      audioManager.setEmberProximity(nearest)
+    }
+  }
 
   renderer.start((dt) => {
     elapsed += dt
@@ -225,6 +271,7 @@ try {
       cameraRig.update(dt)
       interaction.update(dt)
       respawn.update(dt)
+      updateAmbientAudio(dt)
 
       const position = cameraRig.getPosition()
       const regionName = world.getRegionAt(position.x, position.z).name
@@ -233,6 +280,7 @@ try {
         hud.setRegion(regionName)
       }
     } else if (state.phase === 'ending') {
+      audioManager.setEmberProximity(Infinity)
       ending.update(dt)
       endingScreen.update(dt)
     }

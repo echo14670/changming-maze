@@ -33,6 +33,7 @@ export function createTitleScreen(options) {
         <li><kbd>E</kbd> 拾取 / 开门</li>
         <li><kbd>R</kbd> 回检查点</li>
         <li><kbd>L</kbd> 切画质</li>
+        <li><kbd>M</kbd> 静音</li>
       </ul>
       <p class="title-hint">点击画面后进入 Pointer Lock 环视；失败时按住拖动</p>
       <p class="title-hint">左下角小地图会记下走过的路 · 结局镜头可按 Esc 跳过</p>

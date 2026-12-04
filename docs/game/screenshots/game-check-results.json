@@ -37,7 +37,7 @@
     },
     "R 回检查点": {
       "ok": true,
-      "detail": "{\"count\":2,\"safe\":{\"x\":0,\"z\":41.2},\"pos\":{\"x\":0,\"y\":1.62,\"z\":41.2}}"
+      "detail": "{\"count\":1,\"safe\":{\"x\":0,\"z\":12},\"pos\":{\"x\":0,\"y\":1.62,\"z\":12}}"
     },
     "找到不可行走坐标": {
       "ok": true,
@@ -45,7 +45,7 @@
     },
     "卡墙自动重生到可行走点": {
       "ok": true,
-      "detail": "{\"count\":3,\"walkable\":true,\"reason\":3}"
+      "detail": "{\"count\":2,\"walkable\":true,\"reason\":2}"
     },
     "布局 1920 不溢出/不遮挡": {
       "ok": true,
@@ -63,17 +63,53 @@
       "ok": true,
       "detail": "{\"width\":390,\"overflow\":[],\"overlapPrompt\":false,\"overlapObjective\":false,\"overlapRegion\":false,\"overlapAudio\":false,\"overlapGuide\":false,\"overlapTop\":false}"
     },
+    "E1 四套墙体接入法线贴图": {
+      "ok": true,
+      "detail": "[{\"zone\":\"courtyard\",\"normalMap\":true,\"normalScale\":0.9},{\"zone\":\"water\",\"normalMap\":true,\"normalScale\":1.05},{\"zone\":\"ember\",\"normalMap\":true,\"normalScale\":0.85},{\"zone\":\"atrium\",\"normalMap\":true,\"normalScale\":0.65}]"
+    },
+    "E1 删除 textureGenerator 死代码": {
+      "ok": true,
+      "detail": "src/materials/textureGenerator.js"
+    },
+    "E3 音量写入本地记忆": {
+      "ok": true,
+      "detail": "{\"volume\":0.3,\"stored\":\"0.3\",\"slider\":\"0.3\"}"
+    },
+    "E3 M 键静音并持久化": {
+      "ok": true,
+      "detail": "{\"muted\":true,\"stored\":\"1\",\"label\":\"🔇 静音\"}"
+    },
+    "E3 再按 M 恢复声音": {
+      "ok": true,
+      "detail": "false"
+    },
+    "E2 雨声绑定 rain 特性": {
+      "ok": true,
+      "detail": "{\"enabled\":true,\"gain\":0.040805451571941376,\"feature\":true}"
+    },
+    "E2 关闭 rain 后雨声静音": {
+      "ok": true,
+      "detail": "{\"enabled\":false,\"gain\":0.005306986626237631}"
+    },
+    "E2 脚步声随位移触发": {
+      "ok": true,
+      "detail": "3"
+    },
+    "E2 火盆声随距离衰减": {
+      "ok": true,
+      "detail": "0.3533189617975515→0"
+    },
     "D1 结局接管画面": {
       "ok": true,
       "detail": "phase"
     },
     "D1 字幕随时间轴出现": {
       "ok": true,
-      "detail": "{\"progress\":0.1,\"lines\":1,\"text\":\"三枚火种归位，长明之门重新亮起。\",\"total\":4}"
+      "detail": "{\"progress\":0.096,\"lines\":1,\"text\":\"三枚火种归位，长明之门重新亮起。\",\"total\":4}"
     },
     "D1 完成屏标题/名单/本轮数据": {
       "ok": true,
-      "detail": "{\"title\":\"长明\",\"credits\":5,\"run\":\"火种 3 / 3 · 用时 01:56 · 画质 高\",\"restart\":\"重新开始\",\"subtitlesHidden\":true,\"bodyPhase\":\"ended\"}"
+      "detail": "{\"title\":\"长明\",\"credits\":5,\"run\":\"火种 3 / 3 · 用时 00:10 · 画质 高\",\"restart\":\"重新开始\",\"subtitlesHidden\":true,\"bodyPhase\":\"ended\"}"
     },
     "控制台零 error": {
       "ok": true,
@@ -82,6 +118,10 @@
     "结局后可重开": {
       "ok": true,
       "detail": "title"
+    },
+    "E3 刷新后音量保留": {
+      "ok": true,
+      "detail": "{\"volume\":0.3,\"slider\":\"0.3\",\"stored\":\"0.3\"}"
     }
   }
 }

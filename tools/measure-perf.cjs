@@ -320,7 +320,9 @@ async function runBrowser(browserConfig) {
     })
 
     const high = await walkRoute(page, 'high')
+    console.log(`[perf] ${browserConfig.name} high done`)
     const low = await walkRoute(page, 'low')
+    console.log(`[perf] ${browserConfig.name} low done`)
     await page.evaluate(() => window.changming.setQuality('high'))
     await page.waitForTimeout(1000)
 
@@ -338,6 +340,9 @@ async function runBrowser(browserConfig) {
     await page.waitForTimeout(300)
 
     assert(errors.length === 0, `console errors: ${errors.join(' | ')}`)
+    if (!/NVIDIA|Radeon|Intel/i.test(environment.unmaskedRenderer)) {
+      throw new Error(`GPU 不可用，当前 renderer=${environment.unmaskedRenderer}`)
+    }
     return {
       browser: browserConfig.name,
       viewport: `${VIEWPORT.width}x${VIEWPORT.height}`,

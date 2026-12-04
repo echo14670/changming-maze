@@ -6,6 +6,12 @@ export class AudioManager {
     this.masterVolume = 0.5;
     this.ambientNode = null;
     this.ambientGain = null;
+    this.rainNode = null;
+    this.rainGain = null;
+    this.emberNode = null;
+    this.emberGain = null;
+    this.rainEnabled = false;
+    this.emberLevel = 0;
   }
 
   init() {
@@ -16,24 +22,47 @@ export class AudioManager {
     this.unlocked = true;
     console.log('🔊 纯代码合成音频已解锁');
     this.startAmbient();
+    this.startRain();
+    this.startEmber();
+    this.applyMix();
+  }
+
+  /** 统一的混音目标：静音优先，masterVolume 控制所有环境声。 */
+  applyMix() {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const muted = this.isMuted;
+    if (this.ambientGain) {
+      this.ambientGain.gain.setTargetAtTime(
+        muted ? 0 : 0.04 * this.masterVolume,
+        now,
+        0.12,
+      );
+    }
+    if (this.rainGain) {
+      this.rainGain.gain.setTargetAtTime(
+        muted || !this.rainEnabled ? 0 : 0.14 * this.masterVolume,
+        now,
+        0.2,
+      );
+    }
+    if (this.emberGain) {
+      this.emberGain.gain.setTargetAtTime(
+        muted ? 0 : this.emberLevel * 0.12 * this.masterVolume,
+        now,
+        0.18,
+      );
+    }
   }
 
     setMute(muted) {
-    this.isMuted = muted;
-    if (this.ambientGain && this.ctx) {
-      // 如果静音就降到 0，否则恢复到当前滑块的音量（基础海浪音量我设为0.04）
-      const targetVol = muted ? 0 : 0.04 * this.masterVolume;
-      this.ambientGain.gain.setTargetAtTime(targetVol, this.ctx.currentTime, 0.1);
-    }
+    this.isMuted = Boolean(muted);
+    this.applyMix();
   }
 
   setVolume(vol) {
-    this.masterVolume = Math.max(0, Math.min(1, vol));
-    if (this.isMuted) return;
-    // 拖拽滑块时，实时改变海浪声音量
-    if (this.ambientGain && this.ctx) {
-      this.ambientGain.gain.setTargetAtTime(0.04 * this.masterVolume, this.ctx.currentTime, 0.1);
-    }
+    this.masterVolume = Math.max(0, Math.min(1, Number(vol) || 0));
+    this.applyMix();
   }
   // 1. 逼真的海浪与风声（纯代码动态合成）
   startAmbient() {
@@ -75,6 +104,93 @@ export class AudioManager {
     this.ambientNode = noise;
   }
 
+  makeNoiseBuffer(seconds) {
+    const ctx = this.ctx;
+    const bufferSize = Math.floor(ctx.sampleRate * seconds);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < bufferSize; i += 1) {
+      // 略作低频加权的噪声，雨声 / 火盆都据此加工。
+      const white = Math.random() * 2 - 1;
+      last = (last + 0.02 * white) / 1.02;
+      data[i] = white * 0.7 + last * 3.5;
+    }
+    return buffer;
+  }
+
+  /** E2：雨声循环，绑定 rain 特性（默认关闭）。 */
+  startRain() {
+    if (!this.unlocked || this.rainNode) return;
+    const ctx = this.ctx;
+    const noise = ctx.createBufferSource();
+    noise.buffer = this.makeNoiseBuffer(3);
+    noise.loop = true;
+
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = 'highpass';
+    highpass.frequency.value = 700;
+    highpass.Q.value = 0.4;
+
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.value = 5200;
+
+    this.rainGain = ctx.createGain();
+    this.rainGain.gain.value = 0;
+
+    noise.connect(highpass);
+    highpass.connect(lowpass);
+    lowpass.connect(this.rainGain);
+    this.rainGain.connect(ctx.destination);
+    noise.start();
+    this.rainNode = noise;
+  }
+
+  setRainEnabled(enabled) {
+    this.rainEnabled = Boolean(enabled);
+    this.applyMix();
+  }
+
+  /** E2：火盆近距声，按到最近火盆的距离控制音量。 */
+  startEmber() {
+    if (!this.unlocked || this.emberNode) return;
+    const ctx = this.ctx;
+    const noise = ctx.createBufferSource();
+    noise.buffer = this.makeNoiseBuffer(2);
+    noise.loop = true;
+
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 320;
+    band.Q.value = 1.1;
+
+    const wobble = ctx.createOscillator();
+    wobble.type = 'sine';
+    wobble.frequency.value = 2.3;
+    const wobbleGain = ctx.createGain();
+    wobbleGain.gain.value = 0.02;
+    wobble.connect(wobbleGain);
+
+    this.emberGain = ctx.createGain();
+    this.emberGain.gain.value = 0;
+
+    noise.connect(band);
+    band.connect(this.emberGain);
+    this.emberGain.connect(ctx.destination);
+    wobbleGain.connect(this.emberGain.gain);
+    noise.start();
+    wobble.start();
+    this.emberNode = noise;
+  }
+
+  setEmberProximity(distance) {
+    const safe = Number.isFinite(distance) ? distance : Infinity;
+    const level = Math.max(0, Math.min(1, 1 - safe / 9));
+    this.emberLevel = level * level;
+    this.applyMix();
+  }
+
   // 2. 清脆扎实的脚步声
   playStep() {
     if (!this.unlocked || this.isMuted) return;
@@ -88,7 +204,8 @@ export class AudioManager {
     osc.frequency.exponentialRampToValueAtTime(40, t + 0.08);
     
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.6, t);
+    const stepVolume = Math.max(0.05, this.masterVolume);
+    gain.gain.setValueAtTime(0.6 * stepVolume, t);
     gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
     osc.connect(gain).connect(ctx.destination);
     osc.start(t);
@@ -107,7 +224,7 @@ export class AudioManager {
     snapFilter.frequency.value = 1500;
     
     const snapGain = ctx.createGain();
-    snapGain.gain.setValueAtTime(0.4, t);
+    snapGain.gain.setValueAtTime(0.4 * stepVolume, t);
     snapGain.gain.exponentialRampToValueAtTime(0.01, t + 0.05);
     
     snap.connect(snapFilter).connect(snapGain).connect(ctx.destination);

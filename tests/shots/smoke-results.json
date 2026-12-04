@@ -1,0 +1,274 @@
+[
+  {
+    "name": "Chrome",
+    "passed": true,
+    "diagnostics": {
+      "fps": 149.2,
+      "drawCalls": 133,
+      "triangles": 182553,
+      "quality": "high",
+      "pixelRatio": 1,
+      "renderMode": "pipeline",
+      "size": {
+        "width": 1440,
+        "height": 900
+      },
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "glError": 0,
+      "features": {
+        "shadow": true,
+        "lantern": true,
+        "volumetric": true,
+        "water": false,
+        "rain": false,
+        "bloom": true,
+        "pbr": true,
+        "ssao": false
+      },
+      "cappedDevicePixelRatio": 1,
+      "seed": 20261205,
+      "phase": "playing",
+      "collected": 0,
+      "gateUnlocked": false,
+      "focus": null,
+      "remainingSeeds": 3,
+      "ending": {
+        "active": false,
+        "complete": false,
+        "progress": 0
+      },
+      "volumetricMode": "screen-space-raymarch",
+      "waterReflectionMode": "screen-space-raymarch",
+      "screenshotReady": true
+    },
+    "pickup": {
+      "collected": 3,
+      "seedIds": [
+        "ember-spawn-1",
+        "ember-spawn-2",
+        "ember-spawn-3"
+      ],
+      "gateUnlocked": true
+    },
+    "audio": {
+      "pickup": 3,
+      "door": 2
+    },
+    "lantern": {
+      "type": "SpotLight",
+      "visible": true,
+      "castShadow": true,
+      "intensity": 41.64802580637096
+    },
+    "worldBatchStats": {
+      "meshCount": 37,
+      "instancedMeshCount": 10,
+      "estimatedTriangles": 73063,
+      "mergedStaticDrawCalls": 199,
+      "staticBatchInputMeshes": 219,
+      "staticBatchOutputMeshes": 20,
+      "staticBatchMaterialGroups": 14,
+      "mazeMeshCount": 13,
+      "mazeInstancedMeshCount": 8,
+      "mazeEstimatedTriangles": 17658,
+      "wallSegments": 224,
+      "mazeCells": 225,
+      "landmarkCount": 4,
+      "propCount": 19,
+      "emberSpawnCount": 3
+    },
+    "mazeBatching": {
+      "strategy": "region-instancing+local-static-merge",
+      "wallBatches": [
+        "courtyard",
+        "water",
+        "ember",
+        "atrium"
+      ],
+      "capBatches": [
+        "all-regions"
+      ],
+      "floorBatches": [
+        "all-regions"
+      ],
+      "drawObjects": 13,
+      "instancedMeshes": 8,
+      "localMergeInputMeshes": 12,
+      "localMergeOutputMeshes": 7,
+      "localMergeRemovedCalls": 5
+    },
+    "performance": {
+      "viewport": "1440x900",
+      "renderer": "headless swiftshader",
+      "high": {
+        "quality": "high",
+        "fps": 165,
+        "drawCalls": 117,
+        "triangles": 179541,
+        "features": {
+          "shadow": true,
+          "lantern": true,
+          "volumetric": true,
+          "water": false,
+          "rain": false,
+          "bloom": true,
+          "pbr": true,
+          "ssao": false
+        }
+      },
+      "low": {
+        "quality": "low",
+        "fps": 165,
+        "drawCalls": 62,
+        "triangles": 92063,
+        "features": {
+          "shadow": true,
+          "lantern": true,
+          "volumetric": true,
+          "water": false,
+          "rain": false,
+          "bloom": false,
+          "pbr": false,
+          "ssao": false
+        }
+      }
+    },
+    "errors": []
+  },
+  {
+    "name": "Edge",
+    "passed": true,
+    "diagnostics": {
+      "fps": 115.4,
+      "drawCalls": 133,
+      "triangles": 182553,
+      "quality": "high",
+      "pixelRatio": 1,
+      "renderMode": "pipeline",
+      "size": {
+        "width": 1440,
+        "height": 900
+      },
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "glError": 0,
+      "features": {
+        "shadow": true,
+        "lantern": true,
+        "volumetric": true,
+        "water": false,
+        "rain": false,
+        "bloom": true,
+        "pbr": true,
+        "ssao": false
+      },
+      "cappedDevicePixelRatio": 1,
+      "seed": 20261205,
+      "phase": "playing",
+      "collected": 0,
+      "gateUnlocked": false,
+      "focus": null,
+      "remainingSeeds": 3,
+      "ending": {
+        "active": false,
+        "complete": false,
+        "progress": 0
+      },
+      "volumetricMode": "screen-space-raymarch",
+      "waterReflectionMode": "screen-space-raymarch",
+      "screenshotReady": true
+    },
+    "pickup": {
+      "collected": 3,
+      "seedIds": [
+        "ember-spawn-1",
+        "ember-spawn-2",
+        "ember-spawn-3"
+      ],
+      "gateUnlocked": true
+    },
+    "audio": {
+      "pickup": 3,
+      "door": 2
+    },
+    "lantern": {
+      "type": "SpotLight",
+      "visible": true,
+      "castShadow": true,
+      "intensity": 41.67493984857427
+    },
+    "worldBatchStats": {
+      "meshCount": 37,
+      "instancedMeshCount": 10,
+      "estimatedTriangles": 73063,
+      "mergedStaticDrawCalls": 199,
+      "staticBatchInputMeshes": 219,
+      "staticBatchOutputMeshes": 20,
+      "staticBatchMaterialGroups": 14,
+      "mazeMeshCount": 13,
+      "mazeInstancedMeshCount": 8,
+      "mazeEstimatedTriangles": 17658,
+      "wallSegments": 224,
+      "mazeCells": 225,
+      "landmarkCount": 4,
+      "propCount": 19,
+      "emberSpawnCount": 3
+    },
+    "mazeBatching": {
+      "strategy": "region-instancing+local-static-merge",
+      "wallBatches": [
+        "courtyard",
+        "water",
+        "ember",
+        "atrium"
+      ],
+      "capBatches": [
+        "all-regions"
+      ],
+      "floorBatches": [
+        "all-regions"
+      ],
+      "drawObjects": 13,
+      "instancedMeshes": 8,
+      "localMergeInputMeshes": 12,
+      "localMergeOutputMeshes": 7,
+      "localMergeRemovedCalls": 5
+    },
+    "performance": {
+      "viewport": "1440x900",
+      "renderer": "headless swiftshader",
+      "high": {
+        "quality": "high",
+        "fps": 164.9,
+        "drawCalls": 117,
+        "triangles": 179541,
+        "features": {
+          "shadow": true,
+          "lantern": true,
+          "volumetric": true,
+          "water": false,
+          "rain": false,
+          "bloom": true,
+          "pbr": true,
+          "ssao": false
+        }
+      },
+      "low": {
+        "quality": "low",
+        "fps": 165.1,
+        "drawCalls": 62,
+        "triangles": 92063,
+        "features": {
+          "shadow": true,
+          "lantern": true,
+          "volumetric": true,
+          "water": false,
+          "rain": false,
+          "bloom": false,
+          "pbr": false,
+          "ssao": false
+        }
+      }
+    },
+    "errors": []
+  }
+]

@@ -228,8 +228,142 @@ async function main() {
       }
     }
 
-    // 7. 结局表现层（D1）：字幕按镜头进度出现、完成屏名单、可重开
+    // 6.5 E 区音频 / 音量记忆（E1 法线、E2 环境声、E3 本地记忆）
     await page.setViewportSize({ width: 1440, height: 900 })
+
+    const wallNormals = await page.evaluate(() => {
+      const walls = window.__changming.world.materials.wall
+      return Object.entries(walls).map(([zone, material]) => ({
+        zone,
+        normalMap: Boolean(material.normalMap),
+        normalScale: material.normalScale?.x ?? 0,
+      }))
+    })
+    check(
+      'E1 四套墙体接入法线贴图',
+      wallNormals.length === 4 &&
+        wallNormals.every((wall) => wall.normalMap && wall.normalScale > 0),
+      JSON.stringify(wallNormals),
+    )
+    check(
+      'E1 删除 textureGenerator 死代码',
+      !fs.existsSync(path.join(ROOT, 'src', 'materials', 'textureGenerator.js')),
+      'src/materials/textureGenerator.js',
+    )
+
+    await page.evaluate(() => {
+      window.__audioSteps = 0
+      const current = window.changming.audio
+      const proto = Object.getPrototypeOf(current)
+      if (!proto.__stepPatched) {
+        const original = proto.playStep
+        proto.playStep = function patchedStep(...args) {
+          window.__audioSteps = (window.__audioSteps || 0) + 1
+          return original.apply(this, args)
+        }
+        proto.__stepPatched = true
+      }
+    })
+
+    // E3：音量滑块写入 localStorage，静音按钮 / M 键同步并持久化
+    await page.evaluate(() => {
+      const slider = document.querySelector('#vol-slider')
+      slider.value = '0.3'
+      slider.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    const volumeState = await page.evaluate(() => ({
+      volume: window.changming.audio.masterVolume,
+      stored: localStorage.getItem('changming:volume'),
+      slider: document.querySelector('#vol-slider')?.value,
+    }))
+    check(
+      'E3 音量写入本地记忆',
+      Math.abs(volumeState.volume - 0.3) < 0.001 &&
+        volumeState.stored === '0.3' &&
+        volumeState.slider === '0.3',
+      JSON.stringify(volumeState),
+    )
+
+    await page.keyboard.press('m')
+    const mutedState = await page.evaluate(() => ({
+      muted: window.changming.audio.isMuted,
+      stored: localStorage.getItem('changming:muted'),
+      label: document.querySelector('#mute-btn')?.textContent || '',
+    }))
+    check(
+      'E3 M 键静音并持久化',
+      mutedState.muted === true &&
+        mutedState.stored === '1' &&
+        mutedState.label.includes('静音'),
+      JSON.stringify(mutedState),
+    )
+    await page.keyboard.press('m')
+    const unmuted = await page.evaluate(() => window.changming.audio.isMuted)
+    check('E3 再按 M 恢复声音', unmuted === false, String(unmuted))
+
+    // E2：雨声绑定 rain 特性
+    await page.evaluate(() => window.changming.setFeature('rain', true))
+    await page.waitForTimeout(700)
+    const rainOn = await page.evaluate(() => ({
+      enabled: window.changming.audio.rainEnabled,
+      gain: window.changming.audio.rainGain?.gain?.value ?? null,
+      feature: window.__changming.pipeline.getFeatures?.().rain,
+    }))
+    check(
+      'E2 雨声绑定 rain 特性',
+      rainOn.enabled === true && rainOn.feature === true && rainOn.gain > 0.001,
+      JSON.stringify(rainOn),
+    )
+    await page.evaluate(() => window.changming.setFeature('rain', false))
+    await page.waitForTimeout(400)
+    const rainOff = await page.evaluate(() => ({
+      enabled: window.changming.audio.rainEnabled,
+      gain: window.changming.audio.rainGain?.gain?.value ?? null,
+    }))
+    check('E2 关闭 rain 后雨声静音', rainOff.enabled === false && rainOff.gain < 0.02, JSON.stringify(rainOff))
+
+    // E2：脚步随位移触发（直接推动相机，避开 headless 低帧率下的按键排队）
+    await page.evaluate(() => {
+      const position = window.__changming.cameraRig.getPosition()
+      window.__stepBase = { x: position.x, z: position.z }
+    })
+    for (let index = 1; index <= 3; index += 1) {
+      await page.evaluate((step) => {
+        const base = window.__stepBase
+        window.__changming.cameraRig.setPosition([base.x, 1.62, base.z - step * 0.9])
+      }, index)
+      await page.waitForTimeout(500)
+    }
+    await page.waitForFunction(() => (window.__audioSteps || 0) > 0, null, {
+      timeout: 15000,
+      polling: 200,
+    })
+    const stepCount = await page.evaluate(() => window.__audioSteps || 0)
+    check('E2 脚步声随位移触发', stepCount > 0, String(stepCount))
+
+    // E2：火盆近距声随距离变化
+    const brazier = await page.evaluate(() => {
+      const target = window.__changming.world.landmarks.braziers[0].group.position
+      return { x: target.x, z: target.z }
+    })
+    await page.evaluate(
+      (target) => window.changming.teleport([target.x + 1.8, 1.62, target.z]),
+      brazier,
+    )
+    await page.waitForFunction(() => window.changming.audio.emberLevel > 0.15, null, {
+      timeout: 20000,
+      polling: 200,
+    })
+    const emberNear = await page.evaluate(() => window.changming.audio.emberLevel)
+    await page.evaluate(() => window.changming.teleport([0, 1.62, 40]))
+    await page.waitForFunction(() => window.changming.audio.emberLevel < 0.05, null, {
+      timeout: 20000,
+      polling: 200,
+    })
+    const emberFar = await page.evaluate(() => window.changming.audio.emberLevel)
+    check('E2 火盆声随距离衰减', emberNear > 0.15 && emberFar < 0.05, `${emberNear}→${emberFar}`)
+
+    // 7. 结局表现层（D1）：字幕按镜头进度出现、完成屏名单、可重开
     await page.evaluate(() => {
       window.changming.giveSeeds(3)
       window.__changming.state.gateUnlocked = true
@@ -313,6 +447,19 @@ async function main() {
       { timeout: 30000 },
     )
     check('结局后可重开', true, 'title')
+
+    const persisted = await page.evaluate(() => ({
+      volume: window.changming?.audio?.masterVolume,
+      slider: document.querySelector('#vol-slider')?.value,
+      stored: localStorage.getItem('changming:volume'),
+    }))
+    check(
+      'E3 刷新后音量保留',
+      Math.abs(Number(persisted.volume) - 0.3) < 0.001 &&
+        persisted.slider === '0.3' &&
+        persisted.stored === '0.3',
+      JSON.stringify(persisted),
+    )
   } finally {
     await browser.close()
   }
