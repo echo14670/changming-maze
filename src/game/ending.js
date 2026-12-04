@@ -173,8 +173,10 @@ export function createEnding(options = {}) {
 
   const pathPoints = [
     new THREE.Vector3(doorPosition.x, doorPosition.y + 0.35, doorPosition.z + 3.9),
-    new THREE.Vector3(0, Math.max(5, beaconY * 0.42), 0),
-    new THREE.Vector3(6.2, beaconY * 0.62, 6.2),
+    // “光井”段改为贴着塔身外侧盘旋上升：原路径从塔内部穿过，镜头会切进塔壁，
+    // 出现短暂的黑块与过曝；外侧半径保持在塔基 3.55m 之外。
+    new THREE.Vector3(7, Math.max(6, beaconY * 0.42), 7),
+    new THREE.Vector3(9, beaconY * 0.62, 9),
     new THREE.Vector3(12, beaconY + 1.8, 30),
     new THREE.Vector3(0, beaconY + 3.6, 84),
   ]
