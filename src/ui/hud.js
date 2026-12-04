@@ -274,6 +274,32 @@ export function createHud(options) {
     )
   }
 
+  function toggleNormalMaps() {
+    const walls = window.__changming?.world?.materials?.wall
+    if (!walls) return
+    const materials = Object.values(walls)
+    const sample = materials[0]
+    if (!sample) return
+    const next = !sample.normalMap
+    for (const material of materials) {
+      if (!material.__savedNormalMap) {
+        material.__savedNormalMap = material.normalMap
+        material.__savedNormalScale = material.normalScale?.clone?.() || null
+      }
+      material.normalMap = next ? material.__savedNormalMap : null
+      if (next && material.__savedNormalScale) {
+        material.normalScale = material.__savedNormalScale
+      }
+      material.needsUpdate = true
+    }
+    showToast(
+      next ? '墙面法线贴图已开启' : '墙面法线贴图已关闭',
+      next
+        ? '贴近墙、让灯光以很斜的角度扫过：砖缝/石纹会有凹凸明暗'
+        : '只剩基础色与 bump，对比墙面细节差异',
+    )
+  }
+
   const onFeatureKey = (event) => {
     if (event.repeat) return
     if (state.phase !== 'playing' && state.phase !== 'ending') return
@@ -286,6 +312,9 @@ export function createHud(options) {
     } else if (event.code === 'KeyB') {
       event.preventDefault()
       toggleReflection()
+    } else if (event.code === 'KeyJ') {
+      event.preventDefault()
+      toggleNormalMaps()
     }
   }
   document.addEventListener('keydown', onFeatureKey)

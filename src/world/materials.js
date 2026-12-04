@@ -49,8 +49,8 @@
         const top = getHeight(x, y - 1);
         const bottom = getHeight(x, y + 1);
 
-        const dx = (right - left) * 2.0;
-        const dy = (bottom - top) * 2.0;
+        const dx = (right - left) * 3.0;
+        const dy = (bottom - top) * 3.0;
         const dz = 1.0;
         const len = Math.sqrt(dx*dx + dy*dy + dz*dz);
 
@@ -281,25 +281,25 @@
       courtyard: materialWithMap(THREE, {
         map: stoneMap,
         normalMap: stoneNormal,
-        normalScale: 0.9,
+        normalScale: 1.35,
         color: 0xaab3a8
       }),
       water: materialWithMap(THREE, {
         map: mossMap,
         normalMap: mossNormal,
-        normalScale: 1.05,
+        normalScale: 1.6,
         color: 0x82968b
       }),
       ember: materialWithMap(THREE, {
         map: brickMap,
         normalMap: brickNormal,
-        normalScale: 0.85,
+        normalScale: 1.3,
         color: 0xae8d7d
       }),
       atrium: materialWithMap(THREE, {
         map: marbleMap,
         normalMap: marbleNormal,
-        normalScale: 0.65,
+        normalScale: 1.0,
         color: 0xbab098
       })
     };

@@ -65,7 +65,7 @@
     },
     "E1 四套墙体接入法线贴图": {
       "ok": true,
-      "detail": "[{\"zone\":\"courtyard\",\"normalMap\":true,\"normalScale\":0.9},{\"zone\":\"water\",\"normalMap\":true,\"normalScale\":1.05},{\"zone\":\"ember\",\"normalMap\":true,\"normalScale\":0.85},{\"zone\":\"atrium\",\"normalMap\":true,\"normalScale\":0.65}]"
+      "detail": "[{\"zone\":\"courtyard\",\"normalMap\":true,\"normalScale\":1.35},{\"zone\":\"water\",\"normalMap\":true,\"normalScale\":1.6},{\"zone\":\"ember\",\"normalMap\":true,\"normalScale\":1.3},{\"zone\":\"atrium\",\"normalMap\":true,\"normalScale\":1}]"
     },
     "E1 删除 textureGenerator 死代码": {
       "ok": true,
@@ -85,11 +85,11 @@
     },
     "E2 雨声绑定 rain 特性": {
       "ok": true,
-      "detail": "{\"enabled\":true,\"gain\":0.040740009397268295,\"feature\":true}"
+      "detail": "{\"enabled\":true,\"gain\":0.040789417922496796,\"feature\":true}"
     },
     "E2 关闭 rain 后雨声静音": {
       "ok": true,
-      "detail": "{\"enabled\":false,\"gain\":0.005022772122174501}"
+      "detail": "{\"enabled\":false,\"gain\":0.005234666634351015}"
     },
     "E2 脚步声随位移触发": {
       "ok": true,
@@ -105,11 +105,11 @@
     },
     "D1 字幕随时间轴出现": {
       "ok": true,
-      "detail": "{\"progress\":0.094,\"lines\":1,\"text\":\"三枚火种归位，长明之门重新亮起。\",\"total\":4}"
+      "detail": "{\"progress\":0.096,\"lines\":1,\"text\":\"三枚火种归位，长明之门重新亮起。\",\"total\":4}"
     },
     "D1 完成屏标题/名单/本轮数据": {
       "ok": true,
-      "detail": "{\"title\":\"长明\",\"credits\":5,\"run\":\"火种 3 / 3 · 用时 00:09 · 画质 高\",\"restart\":\"重新开始\",\"subtitlesHidden\":true,\"bodyPhase\":\"ended\"}"
+      "detail": "{\"title\":\"长明\",\"credits\":5,\"run\":\"火种 3 / 3 · 用时 00:11 · 画质 高\",\"restart\":\"重新开始\",\"subtitlesHidden\":true,\"bodyPhase\":\"ended\"}"
     },
     "控制台零 error": {
       "ok": true,
