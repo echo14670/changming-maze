@@ -14,6 +14,7 @@ import { createRespawn } from './game/respawn.js'
 import { createHud } from './ui/hud.js'
 import { createMinimap } from './ui/minimap.js'
 import { createTitleScreen } from './ui/title-screen.js'
+import { createEndingScreen } from './ui/ending-screen.js'
 import { AudioManager } from './audio/AudioManager.js'
 
 const audioManager = new AudioManager()
@@ -121,7 +122,7 @@ try {
     update() {},
   }
 
-  const hud = createHud({ state, events })
+  const hud = createHud({ state, events, renderer })
   const fireSeeds = createFireSeeds({
     scene: renderer.scene,
     world,
@@ -164,6 +165,8 @@ try {
   })
 
   // 结局镜头（A1）：集齐火种并真正开门后自动播放；?ending=0 供回归/截图关闭。
+  // 结局表现层（D1）先建，镜头播完把完成屏交给它（字幕 → 标题 → 名单）。
+  const endingScreen = createEndingScreen({ state, events })
   const ending = createEnding({
     camera: renderer.camera,
     world,
@@ -172,7 +175,9 @@ try {
     input,
     cameraRig,
     hud,
+    screen: endingScreen,
   })
+  endingScreen.attach(ending)
   const autoEnding = params.get('ending') !== '0'
   let endingTimer = 0
   const offGateOpen = events.on('gate:unlock', (payload) => {
@@ -229,6 +234,7 @@ try {
       }
     } else if (state.phase === 'ending') {
       ending.update(dt)
+      endingScreen.update(dt)
     }
     playerLantern.update(dt)
     fireSeeds.update(dt, elapsed)
@@ -251,6 +257,7 @@ try {
     minimap,
     titleScreen,
     ending,
+    endingScreen,
     hud,
     events,
     state,

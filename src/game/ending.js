@@ -6,8 +6,8 @@ import * as THREE from 'three'
  * 集齐 3 枚火种并开门后，由 main.js 在 `gate:unlock({ opened: true })` 后自动调用 `start()`：
  *   1. 锁定输入 / 相机 / 小地图交互，`state.phase = 'ending'`，HUD 淡出；
  *   2. 相机沿 5 个控制点飞行 13 秒：大门前 → 光井 → 塔腰 → 石阵上空 → 外海远景；
- *   3. 飞完发 `ending:complete`，显示标题 / 制作名单的兜底屏（正式视觉由 D1 的
- *      `src/ui/ending-screen.js` 接管，本文件只保留可用的最小实现）；
+ *   3. 飞完发 `ending:complete`，把完成屏交给 `screen`（D1 的 `src/ui/ending-screen.js`）；
+ *      未传 `screen` 时仍用本文件内置的最小完成屏兜底，保证单独接入也能跑完流程；
  *   4. `Esc` 调用 `skip()`，答辩兜底时直接跳到完成态。
  *
  * 相机不经过碰撞、不受输入影响：结局期间 `cameraRig` 已停用，镜头完全由本模块驱动。
@@ -152,7 +152,7 @@ function createCompletionScreen(onRestart) {
 }
 
 export function createEnding(options = {}) {
-  const { camera, world, state, events, input, cameraRig, hud } = options
+  const { camera, world, state, events, input, cameraRig, hud, screen: presentation } = options
   if (!camera) throw new Error('createEnding: camera is required')
   if (!world) throw new Error('createEnding: world is required')
   if (!state) throw new Error('createEnding: state is required')
@@ -225,6 +225,13 @@ export function createEnding(options = {}) {
 
   function showCompletionScreen() {
     if (screen) return
+    // D1 传入表现层时由它接管完成屏；否则用内置兜底屏，保证单独接入也能跑完。
+    if (presentation && typeof presentation.show === 'function') {
+      screen = presentation
+      document.body.dataset.phase = 'ended'
+      presentation.show()
+      return
+    }
     screen = createCompletionScreen(() => {
       if (restarted) return
       restarted = true
@@ -313,7 +320,7 @@ export function createEnding(options = {}) {
     getCompletionScreen: () => screen,
     dispose() {
       window.removeEventListener('keydown', onKeyDown)
-      screen?.remove()
+      if (screen && screen !== presentation) screen.remove?.()
       screen = null
     },
   }
