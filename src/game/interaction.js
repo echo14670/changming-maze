@@ -135,10 +135,13 @@ export function createInteraction(options) {
       hud?.setGuide('附近有火种 · 靠近后按 E 拾取')
     } else if (state.collected >= 3 && !gateWasOpened) {
       hud?.setInteraction(null)
-      hud?.setGuide('火种已集齐 · 返回中央灯塔大门')
+      hud?.setGuide('火种已集齐 · 返回中央灯塔大门（小地图上的金色圆环）')
+    } else if (state.collected === 0) {
+      hud?.setInteraction(null)
+      hud?.setGuide('沿发光地标探索四区 · 小地图会记下走过的路，按 R 可回检查点')
     } else {
       hud?.setInteraction(null)
-      hud?.setGuide('沿发光地标探索四区 · 找到 3 枚火种')
+      hud?.setGuide(`还差 ${3 - state.collected} 枚火种 · 留意小地图上的橙色标记`)
     }
   }
 

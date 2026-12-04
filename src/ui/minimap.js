@@ -3,8 +3,9 @@
  *
  * - 15×15 格，按行走记录逐步驱散迷雾（当前格 + 相邻 8 格）；
  * - 已探索格按区域色绘制地面与墙体；
- * - 玩家位置 / 朝向箭头；灯塔大门与入口常显；
+ * - 玩家位置 / 朝向箭头；灯塔大门与入口常显，火种集齐后大门标记呼吸；
  * - 火种按接口约定只在 6m 内显示图标，已拾取的不再绘制；
+ * - 标题栏实时显示所在区域名，与 HUD 顶部区域名同源（`world.getRegionAt`）；
  * - 绘制节流（约 8fps），不进入 three.js 渲染循环，无额外 draw call。
  */
 
@@ -52,6 +53,14 @@ export function createMinimap(options) {
   label.className = 'minimap-label'
   label.textContent = '石阵舆图'
   container.appendChild(label)
+
+  const legend = document.createElement('div')
+  legend.className = 'minimap-legend'
+  legend.innerHTML = `
+    <span class="is-entry"><i></i>入口</span>
+    <span class="is-seed"><i></i>火种</span>
+    <span class="is-gate"><i></i>灯塔门</span>`
+  container.appendChild(legend)
 
   const hudRoot = document.querySelector('#hud')
   hudRoot?.appendChild(container)
@@ -130,11 +139,37 @@ export function createMinimap(options) {
     context.fill()
   }
 
+  /** 入口画空心菱形，和同样常显的大门（圆环）区分开，避免两个点混在一起。 */
+  function drawEntranceMarker(x, y) {
+    context.strokeStyle = 'rgba(159, 176, 181, 0.78)'
+    context.lineWidth = 1
+    context.beginPath()
+    context.moveTo(x, y - 3)
+    context.lineTo(x + 3, y)
+    context.lineTo(x, y + 3)
+    context.lineTo(x - 3, y)
+    context.closePath()
+    context.stroke()
+  }
+
+  function updateLabel(map) {
+    let next = '石阵舆图'
+    if (map) {
+      const regionName = map.inside
+        ? world.getRegionAt?.(map.position.x, map.position.z)?.name
+        : '雾海石道'
+      if (regionName) next = `石阵舆图 · ${regionName}`
+    }
+    if (label.textContent !== next) label.textContent = next
+  }
+
   function draw() {
     const map = playerCell()
     context.clearRect(0, 0, MAP_CSS_SIZE, MAP_CSS_SIZE)
     context.fillStyle = 'rgba(4, 10, 13, 0.78)'
     context.fillRect(0, 0, MAP_CSS_SIZE, MAP_CSS_SIZE)
+
+    updateLabel(map)
 
     // 迷雾：只绘制已探索格
     for (let row = 0; row < size; row += 1) {
@@ -153,21 +188,23 @@ export function createMinimap(options) {
     const entrance = world.entrance?.cell
     if (entrance) {
       const point = cellCenter(entrance.row, entrance.col)
-      drawMarker(point.x, point.y, 'rgba(159, 176, 181, 0.75)', 2)
+      drawEntranceMarker(point.x, point.y)
     }
 
-    // 灯塔大门（常显目标）
+    // 灯塔大门（常显目标）：集齐火种后圆环呼吸，提示“现在该回去了”
     const doorCell = helpers()?.worldToCell?.(
       world.lighthouseDoor?.position?.x ?? 0,
       world.lighthouseDoor?.position?.z ?? 0,
     )
     if (doorCell) {
       const point = cellCenter(doorCell.row, doorCell.col)
+      const ready = state.collected >= 3
+      const pulse = ready ? 0.55 + Math.sin(performance.now() / 320) * 0.35 : 0.45
       drawMarker(point.x, point.y, 'rgba(255, 209, 114, 0.9)', 2.6)
-      context.strokeStyle = 'rgba(255, 209, 114, 0.45)'
+      context.strokeStyle = `rgba(255, 209, 114, ${pulse.toFixed(3)})`
       context.lineWidth = 1
       context.beginPath()
-      context.arc(point.x, point.y, 5, 0, Math.PI * 2)
+      context.arc(point.x, point.y, ready ? 6 : 5, 0, Math.PI * 2)
       context.stroke()
     }
 
